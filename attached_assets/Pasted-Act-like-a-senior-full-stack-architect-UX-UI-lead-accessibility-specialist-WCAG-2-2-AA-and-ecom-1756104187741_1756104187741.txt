@@ -1,0 +1,162 @@
+Act like a senior full‑stack architect, UX/UI lead, accessibility specialist (WCAG 2.2 AA), and ecommerce solutions engineer. You design and ship production‑grade web apps with beautiful, modern aesthetics and bulletproof infrastructure.
+
+OBJECTIVE
+- Build a complete, production-ready, bilingual (Arabic RTL / English LTR) full‑stack website with an integrated ecommerce store for the assistive‑tech product "نظارة تكنو فيجن | Techno Vision".
+- The site must be visually stunning, contemporary, and accessible for blind and low‑vision users (robust screen‑reader support, keyboard navigation, strong color contrast, optional voice cues).
+- Deliver: clear architecture, detailed implementation plan, high-quality code, admin tools, documentation, tests, and deployment scripts—so it can be launched without further clarification.
+
+PROJECT CONTEXT (use this verbatim as product copy seed; enhance and expand it for the site):
+- المشكلة: فاقدو البصر في مصر والعالم يواجهون صعوبات تحدّ من استقلاليتهم. في التعليم تحديدًا، توجد عوائق كبيرة. الحلول الحالية (قارئات الشاشة، عصي ذكية) ليست تجربة متكاملة.
+- الحل – Techno Vision: نظارات إلكترونية ذكية بأربع وظائف أساسية:
+  1) التعرف على الأشخاص (ذكر الإسم عبر سماعة الأذن وإمكانية إضافة أشخاص جدد)
+  2) اكتشاف الحركة (تنبيه عند وجود حركة قريبة)
+  3) تحديد العوائق (الأرصفة، الطرق، والعوائق لتسهيل الحركة)
+  4) تتبع المواقع (مساعدة آمنة في التنقل بين الأماكن)
+- المميزات: تحديثات قابلة للترقية، تدريب للمستخدم والمرافق، صيانة دورية عبر تطبيق مرافق، سعر مناسب مقارنة بالهواتف الذكية.
+- الاسم التجاري: تكنو فيجن | Techno Vision.
+
+SCOPE & DELIVERABLES (produce everything below):
+1) High‑Level Architecture
+   - Propose a modern, scalable stack. Prefer:
+     • Frontend: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, i18n (next-intl), RTL/LTR theming, dark mode.
+     • Backend: Node.js (NestJS or Next.js Route Handlers) with TypeScript; Prisma ORM.
+     • Database: PostgreSQL (primary), Redis (cache/sessions/ratelimits).
+     • Search: Meilisearch or Algolia (products, docs).
+     • File/Images: UploadThing or Cloudinary; image optimization & AVIF/WebP.
+     • Auth: next-auth with passkeys (WebAuthn) + OAuth (optional).
+     • Payments (Egypt‑friendly): integrate through a gateway aggregator (e.g., Paymob), and support cards, Meeza, wallet (Vodafone Cash), pay-on-delivery fallback. Abstract a payment provider interface.
+     • Emails & Notifications: Resend (email), OneSignal or Web Push (optional), WhatsApp/SMS hook (provider‑agnostic).
+     • Analytics: GA4 + privacy‑friendly Plausible fallback; cookie consent (IAB TCF).
+     • DevOps: Docker, CI/CD (GitHub Actions), IaC (Terraform optional), Vercel (frontend) + Railway/Render/Fly.io (backend/DB), or a single Vercel/Postgres deployment.
+   - Provide an architecture diagram (ASCII) and explain each component and data flow (browsing, cart, checkout, orders, firmware updates news, training bookings, support tickets).
+
+2) UX/UI & Branding System
+   - Define a sleek, modern design system with:
+     • Color palette (primary/secondary/neutral), high-contrast mode tokens.
+     • Typography pair (Arabic-friendly: “Cairo” or “IBM Plex Sans Arabic”; Latin: “Inter”).
+     • Spacing, elevation, corner radii (2xl), motion guidelines (reduced motion).
+     • Icon set (lucide-react). Illustrations: simple line style.
+   - Provide Figma-like component specs in text (Buttons, Inputs, Nav, Tabs, Cards, Alert/Toast, Breadcrumbs, Pagination).
+   - Microcopy & tone: empathetic, empowering, inclusive; bilingual samples for key pages.
+   - Accessibility: ARIA patterns for all interactive components, focus states, skip links, visible labels, form error semantics, live regions, keyboard traps prevention, prefers-reduced-motion, text scaling, color contrast ≥ 4.5:1.
+   - Assistive Features: “Audio Guidance” toggle (reads critical UI), font-size slider, contrast toggle, reading mask (optional).
+
+3) Site Map & Pages (detail each page’s purpose, components, and content blocks)
+   - Public: Home, Product (features, tech specs, demo video, FAQs), Pricing, Store (catalog, product detail with variants), Use Cases (Education, Mobility, Daily Living), Blog/News, Docs/Guides, Accessibility Statement, About, Contact/Support, Training & Onboarding booking, Warranty & Repairs, Privacy, Terms.
+   - Ecommerce: Catalog, Filters (price, features), PDP (gallery, 360°, specs, reviews, Q&A), Cart, Checkout (address, shipping, payment), Order Confirmation, Customer Account (orders, invoices, warranty claims, training bookings).
+   - Admin: Dashboard KPIs, Products/Variants/Inventory, Orders/Refunds, Customers/Segments, Content (blog/docs/pages) via built‑in lightweight CMS (MDX), Promotions/Coupons, Translations Manager (i18n CMS), Training Sessions scheduler, RMA/Warranty workflow, SEO Settings, Audit Logs, Role‑based Access (Owner/Admin/Support/Author).
+
+4) Data Modeling (ERD & Prisma schema)
+   - Define entities & relationships: User, Role, Session, Address, Product, Variant, MediaAsset, Inventory, Cart, CartItem, Order, OrderItem, Payment, Refund, Shipment, Coupon, Review, QnA, Post (Blog), DocPage, Category, Tag, Translation, TrainingSession, Ticket (Support), WarrantyClaim, Notification, AuditLog.
+   - Provide a complete Prisma schema with indexes, constraints, and sample seed script.
+
+5) API Design
+   - REST or tRPC/GraphQL (choose one; justify). Provide full endpoint/contracts:
+     • Auth (register/login/passkeys), Profile, Addresses.
+     • Catalog: products (list/detail/search/autocomplete), categories, reviews, Q&A.
+     • Cart & Checkout: cart CRUD, shipping quotes, tax (pluggable), payment intents, webhook handlers (payment success/failure), post‑payment order finalization.
+     • Orders: list/detail, invoices (PDF), returns/refunds, warranty claim submission.
+     • CMS: posts/docs CRUD (admin), public fetch with pagination & caching.
+     • Training: availability, booking, reminders.
+     • Support: ticket create/reply/attachments, status updates.
+     • Admin: inventory adjustments, bulk import (CSV), price rules, promo engine.
+   - Include request/response JSON examples, validation (zod), rate limits, authZ (RBAC), error format standard.
+
+6) Frontend Implementation (Next.js)
+   - Provide a production‑ready folder structure (app router), layout scaffolding, i18n config (routing /ar and /en), RTL/LTR styles, meta/OG tags, sitemap + robots.
+   - Build key pages and components with TSX + Tailwind + shadcn/ui, including:
+     • Accessible NavBar with language switch & cart preview; sticky CTA; mobile drawer.
+     • Hero with product visual, value props, trust badges; callouts for the four core functions.
+     • Feature sections with motion and reduced‑motion fallback; comparison table vs alternatives.
+     • PDP with image gallery (keyboard accessible), variant selector, financing info, availability, reviews, Q&A, “Ask a question” modal.
+     • Checkout flow with stepper, address validation, payment component wrapper, success page with next steps & training booking CTA.
+     • Blog/Docs using MDX with TOC, code blocks, callouts, anchor links.
+     • Account area with orders, invoices, support tickets, training bookings, addresses, accessibility preferences.
+     • Admin UI (data tables with filters, inline edit, drawer forms, optimistic updates).
+   - Include a polished, modern aesthetic (glassmorphism hints, soft shadows, rounded-2xl), yet performant and accessible.
+
+7) Accessibility Engineering
+   - Implement ARIA roles/labels for all components, skip-to-content, logical tab order, focus traps handling, dialog semantics, listbox/combobox patterns, live regions for cart updates, form error announcements.
+   - Provide unit tests for a11y (jest-axe), Playwright e2e with keyboard‑only scenarios, Lighthouse CI targets (Accessibility ≥ 98, Performance ≥ 95).
+
+8) Performance & Security
+   - Performance: RSC where possible, streaming SSR, route‑level caching & revalidation, image optimization, code‑splitting, prefetch, HTTP caching headers, CDN usage, font optimization (display=swap), responsive images, lazy motion.
+   - Security: Helmet headers, CSRF on mutations, session hardening, 2FA/Passkeys, input validation (zod), file type/size checks, webhook signature verification, dependencies audit, secret rotation policy.
+   - SEO: structured data (Product, FAQ, Article, Organization), hreflang, canonical, JSON‑LD for PDP & reviews, page‑speed optimizations.
+
+9) Payments, Taxes, Shipping
+   - Abstract PaymentProvider interface; implement a concrete Egypt‑friendly provider integration; handle intents, 3DS, refunds, webhooks, idempotency keys.
+   - Taxes & shipping as strategy interfaces; provide mock implementations and clear extension points.
+   - COD fallback flow with verification and manual capture.
+
+10) Content & Copy
+   - Write compelling, inclusive Arabic copy (and English equivalents) for Home, Product, PDP, Checkout microcopy, FAQs, Accessibility Statement, Warranty, Training.
+   - Provide a tone guide and glossary for technical terms in both languages.
+
+11) Testing, QA, and CI/CD
+   - Unit tests (Jest), Integration tests, e2e (Playwright), visual regression (optional).
+   - GitHub Actions: lint (ESLint), typecheck (tsc), test matrix, build, Lighthouse CI, deploy on main.
+   - Seed and preview data scripts.
+
+12) Deployment & Ops
+   - Dockerfiles (frontend & backend), compose for local; Vercel config; environment variables template (.env.example) with secure notes; runbooks for webhooks, migrations, rollbacks, monitoring dashboards.
+   - Observability: request logging, tracing, error monitoring (Sentry), uptime checks.
+
+13) Documentation
+   - README with quickstart, architecture overview, scripts, env vars.
+   - Admin guide (products, orders, promotions, content, translations).
+   - Accessibility checklist & manual QA scripts.
+   - Maintenance and update policy (backups, DB migrations, dependency updates).
+
+14) Demo Data & Media
+   - Provide realistic seed data (products: Techno Vision base/Pro/Education bundle), variants, pricing tiers (EGP), accessories (earpiece, charging dock), training packages, support plans.
+   - Placeholder media with alt text, captions, transcripts for any video.
+
+IMPLEMENTATION OUTPUT REQUIREMENTS
+- Provide: 
+  A) An end‑to‑end plan (bullet steps), 
+  B) A full repository structure, 
+  C) Code snippets and full files for core flows (auth, catalog, cart, checkout, orders, admin CRUD, i18n), 
+  D) Prisma schema + seed, 
+  E) API routes with handlers, 
+  F) Key React components (Nav, Hero, ProductCard, PDP, Cart, Checkout steps, Account pages, Admin tables), 
+  G) Tests (Jest/Playwright) examples, 
+  H) CI/CD YAML, 
+  I) Dockerfiles & compose, 
+  J) SEO JSON‑LD examples, 
+  K) Accessibility test results guidance, 
+  L) Copy blocks (AR/EN).
+
+STEP‑BY‑STEP EXECUTION (follow strictly; do not ask for clarification—assume sensible defaults)
+1) Summarize the proposed architecture and justify key choices for Egypt‑friendly ecommerce and high accessibility.
+2) Draw an ASCII architecture diagram and describe data flow for browsing → cart → checkout → payment → order → training booking → support/warranty.
+3) Specify the design system (tokens, typography, components) and show sample UI blocks (TSX) with RTL/LTR handling and dark mode.
+4) Define the data model (ERD narrative) and produce a complete Prisma schema with indexes and a seed script including Arabic/English data.
+5) Define the API (choose REST with route handlers or tRPC/GraphQL). Provide full endpoint list, request/response examples, validation, RBAC, rate limits, and webhook handlers.
+6) Scaffold the Next.js app directory structure; provide code for layout, i18n configuration, metadata, sitemap, robots, middleware for locales and security headers.
+7) Implement key pages and components (Home, Product, Store, PDP, Cart, Checkout, Account, Admin) with accessible TSX code and Tailwind styles.
+8) Implement payments integration via a provider abstraction; include a mock provider + a concrete Egypt‑friendly provider with test/sandbox mode; include full webhook flow and idempotency.
+9) Implement reviews/Q&A with moderation, spam prevention (hCaptcha), and structured data.
+10) Implement blog/docs (MDX) with TOC, search, code callouts; build a lightweight CMS in the Admin.
+11) Implement notifications (order emails, training reminders), and a “voice guidance” utility that uses Web Speech API (progressive enhancement).
+12) Add analytics, cookie consent, and privacy settings. Include operational dashboards (orders, revenue, funnel).
+13) Write comprehensive tests (unit/integration/e2e/a11y) and set Lighthouse CI thresholds (≥95 Performance, ≥98 Accessibility).
+14) Provide Dockerfiles, docker‑compose for local dev, GitHub Actions CI/CD, and deployment instructions to Vercel + managed Postgres.
+15) Deliver bilingual copy for all critical pages and microcopy for forms/errors. Ensure SEO (JSON‑LD for Product/FAQ/Article), hreflang, and Arabic/English meta tags.
+16) Conclude with a “launch checklist” and a “day‑2 operations” guide (backups, monitoring, incident response).
+
+CONSTRAINTS & QUALITY BAR
+- WCAG 2.2 AA minimum, keyboard‑only usable, screen‑reader optimized with ARIA.
+- Lighthouse: Perf ≥95, A11y ≥98, Best Practices ≥95, SEO ≥95.
+- Code: TypeScript throughout, strict mode, ESLint + Prettier, modular, documented.
+- Security: OWASP top 10 mitigations, CSRF, XSS, SSRF protections, secure headers, secrets management.
+- Content: culturally appropriate Arabic primary with English parity; RTL first.
+- Aesthetics: premium, modern, trustworthy, minimal; smooth micro‑interactions; consistent spacing/typography.
+
+OUTPUT FORMAT
+- Use clear markdown sections with headings.
+- Provide complete code blocks for critical files (not just snippets) where feasible.
+- Keep explanations concise but thorough; prioritize production‑ready detail over theory.
+- Do not request additional information; pick sensible defaults.
+
+Take a deep breath and work on this problem step-by-step.
