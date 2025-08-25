@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techno Vision | نظارة تكنو فيجن - Smart Assistive Glasses</title>
+    <meta name="description" content="Revolutionary smart glasses for blind and low-vision users. Person recognition, motion detection, obstacle identification, and location tracking.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'cairo': ['Cairo', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            900: '#1e3a8a'
+                        },
+                        secondary: {
+                            50: '#ecfdf5',
+                            500: '#059669',
+                            600: '#047857',
+                            700: '#065f46'
+                        },
+                        accent: {
+                            500: '#dc2626',
+                            600: '#b91c1c'
+                        }
+                    },
+                    backdropBlur: {
+                        xs: '2px'
+                    }
+                }
+            }
+        };
+    </script>
+    
+    <style>
+        /* RTL Support */
+        [dir="rtl"] {
+            font-family: 'Cairo', sans-serif;
+        }
+        [dir="ltr"] {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Accessibility Features */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: #000;
+            color: #fff;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* High Contrast Mode */
+        .high-contrast {
+            filter: contrast(150%) brightness(110%);
+        }
+        .high-contrast * {
+            border-color: #000 !important;
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Focus Management */
+        .focus-trap:focus-within {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Cart Animation */
+        .cart-bounce {
+            animation: cartBounce 0.3s ease-in-out;
+        }
+        @keyframes cartBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Loading States */
+        .loading {
+            position: relative;
+            overflow: hidden;
+        }
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+    </style>
+</head>
+
+<body class="font-inter bg-gray-50 dark:bg-gray-900 transition-colors duration-300" data-mock="true">
+    <!-- Skip Links -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#navigation" class="skip-link">Skip to navigation</a>
+    
+    <!-- Accessibility Panel -->
+    <div id="accessibility-panel" class="fixed top-4 left-4 z-50 glass rounded-xl p-4 shadow-lg hidden" role="dialog" aria-labelledby="accessibility-title" data-implementation="Implement accessibility controls with localStorage persistence">
+        <h3 id="accessibility-title" class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+            <span class="ltr:hidden">إعدادات إمكانية الوصول</span>
+            <span class="rtl:hidden">Accessibility Settings</span>
+        </h3>
+        
+        <div class="space-y-4">
+            <!-- Font Size Control -->
+            <div>
+                <label for="font-size-slider" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <span class="ltr:hidden">حجم الخط</span>
+                    <span class="rtl:hidden">Font Size</span>
+                </label>
+                <input type="range" id="font-size-slider" min="100" max="150" value="100" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" aria-describedby="font-size-value">
+                <span id="font-size-value" class="text-sm text-gray-600 dark:text-gray-400">100%</span>
+            </div>
+            
+            <!-- High Contrast Toggle -->
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span class="ltr:hidden">التباين العالي</span>
+                    <span class="rtl:hidden">High Contrast</span>
+                </span>
+                <button type="button" id="contrast-toggle" class="relative inline-flex h-6 w-11 items-center rounded-full bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" role="switch" aria-checked="false">
+                    <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                </button>
+            </div>
+            
+            <!-- Audio Guidance Toggle -->
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span class="ltr:hidden">الإرشاد الصوتي</span>
+                    <span class="rtl:hidden">Audio Guidance</span>
+                </span>
+                <button type="button" id="audio-toggle" class="relative inline-flex h-6 w-11 items-center rounded-full bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" role="switch" aria-checked="false">
+                    <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                </button>
+            </div>
+            
+            <!-- Close Button -->
+            <button type="button" id="close-accessibility" class="w-full mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                <span class="ltr:hidden">إغلاق</span>
+                <span class="rtl:hidden">Close</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Navigation -->
+    <nav id="navigation" class="sticky top-0 z-40 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700" role="navigation" aria-label="Main navigation">
+        <!-- @COMPONENT: Navigation [sticky header with logo, menu items, language switcher, cart, accessibility button] -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="#" class="flex items-center space-x-2 rtl:space-x-reverse focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg p-1" aria-label="Techno Vision Home">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-glasses text-white text-lg" aria-hidden="true"></i>
+                        </div>
+                        <div class="text-xl font-bold text-gray-900 dark:text-white">
+                            <span class="ltr:hidden">تكنو فيجن</span>
+                            <span class="rtl:hidden">Techno Vision</span>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8 rtl:space-x-reverse">
+                    <a href="#products" class="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-3 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <span class="ltr:hidden">المنتجات</span>
+                        <span class="rtl:hidden">Products</span>
+                    </a>
+                    <a href="#features" class="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-3 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <span class="ltr:hidden">المميزات</span>
+                        <span class="rtl:hidden">Features</span>
+                    </a>
+                    <a href="#training" class="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-3 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <span class="ltr:hidden">التدريب</span>
+                        <span class="rtl:hidden">Training</span>
+                    </a>
+                    <a href="#support" class="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-3 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <span class="ltr:hidden">الدعم</span>
+                        <span class="rtl:hidden">Support</span>
+                    </a>
+                </div>
+                
+                <!-- Right Side Controls -->
+                <div class="flex items-center space-x-4 rtl:space-x-reverse">
+                    <!-- Accessibility Button -->
+                    <button type="button" id="accessibility-btn" class="p-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg" aria-label="Open accessibility settings" title="Accessibility Settings">
+                        <i class="fas fa-universal-access text-lg" aria-hidden="true"></i>
+                    </button>
+                    
+                    <!-- Language Switcher -->
+                    <div class="relative">
+                        <button type="button" id="language-btn" class="flex items-center space-x-1 rtl:space-x-reverse px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg" aria-expanded="false" aria-haspopup="true">
+                            <span class="ltr:hidden">ع</span>
+                            <span class="rtl:hidden">EN</span>
+                            <i class="fas fa-chevron-down text-xs" aria-hidden="true"></i>
+                        </button>
+                        <div id="language-menu" class="absolute top-full right-0 rtl:right-auto rtl:left-0 mt-2 w-32 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 hidden" role="menu" aria-labelledby="language-btn">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-t-lg" role="menuitem" data-implementation="Switch to Arabic RTL layout">العربية</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg" role="menuitem" data-implementation="Switch to English LTR layout">English</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Cart -->
+                    <button type="button" id="cart-btn" class="relative p-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg" aria-label="Shopping cart" data-event="click:toggleCart">
+                        <i class="fas fa-shopping-cart text-lg" aria-hidden="true"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-accent-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center" data-bind="cart.itemCount">2</span>
+                    </button>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button type="button" id="user-menu-btn" class="flex items-center space-x-2 rtl:space-x-reverse px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg" aria-expanded="false" aria-haspopup="true">
+                            <i class="fas fa-user-circle text-lg" aria-hidden="true"></i>
+                            <span class="hidden sm:block" data-bind="user.name || 'Guest'">Ahmed</span>
+                        </button>
+                        <div id="user-menu" class="absolute top-full right-0 rtl:right-auto rtl:left-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 hidden" role="menu" aria-labelledby="user-menu-btn">
+                            <a href="#account" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">
+                                <span class="ltr:hidden">الحساب</span>
+                                <span class="rtl:hidden">Account</span>
+                            </a>
+                            <a href="#orders" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">
+                                <span class="ltr:hidden">الطلبات</span>
+                                <span class="rtl:hidden">Orders</span>
+                            </a>
+                            <a href="#logout" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg" role="menuitem" data-implementation="Handle logout with session cleanup">
+                                <span class="ltr:hidden">تسجيل خروج</span>
+                                <span class="rtl:hidden">Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button type="button" id="mobile-menu-btn" class="md:hidden p-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg" aria-expanded="false" aria-controls="mobile-menu">
+                        <i class="fas fa-bars text-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700" role="menu">
+            <div class="px-4 py-3 space-y-1">
+                <a href="#products" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg" role="menuitem">
+                    <span class="ltr:hidden">المنتجات</span>
+                    <span class="rtl:hidden">Products</span>
+                </a>
+                <a href="#features" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg" role="menuitem">
+                    <span class="ltr:hidden">المميزات</span>
+                    <span class="rtl:hidden">Features</span>
+                </a>
+                <a href="#training" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg" role="menuitem">
+                    <span class="ltr:hidden">التدريب</span>
+                    <span class="rtl:hidden">Training</span>
+                </a>
+                <a href="#support" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg" role="menuitem">
+                    <span class="ltr:hidden">الدعم</span>
+                    <span class="rtl:hidden">Support</span>
+                </a>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Navigation -->
+    </nav>
+    
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 rtl:right-auto rtl:left-0 z-50 w-96 max-w-full transform translate-x-full rtl:-translate-x-full transition-transform duration-300 ease-in-out hidden" role="dialog" aria-labelledby="cart-title" aria-modal="true">
+        <!-- @COMPONENT: CartSidebar [sliding cart panel with items, totals, checkout button] -->
+        <div class="h-full bg-white dark:bg-gray-900 shadow-xl border-l rtl:border-l-0 rtl:border-r border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col h-full">
+                <!-- Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h2 id="cart-title" class="text-lg font-semibold text-gray-900 dark:text-white">
+                        <span class="ltr:hidden">سلة التسوق</span>
+                        <span class="rtl:hidden">Shopping Cart</span>
+                    </h2>
+                    <button type="button" id="close-cart" class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg" aria-label="Close cart">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                
+                <!-- Cart Items -->
+                <div class="flex-1 overflow-y-auto p-6" aria-live="polite" aria-atomic="false">
+                    <!-- @MAP: cartItems.map(item => ( -->
+                    <div class="space-y-4" data-mock="true">
+                        <!-- Cart Item 1 -->
+                        <div class="flex items-center space-x-4 rtl:space-x-reverse p-4 bg-gray-50 dark:bg-gray-800 rounded-xl" data-bind="cartItem">
+                            <!-- Modern smart glasses product image featuring sleek design -->
+                            <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80" alt="Techno Vision Pro" class="w-20 h-20 object-cover rounded-lg" data-mock-image="true" />
+                            
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-white truncate" data-bind="item.name">
+                                    <span class="ltr:hidden">تكنو فيجن برو</span>
+                                    <span class="rtl:hidden">Techno Vision Pro</span>
+                                </h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400" data-bind="item.variant">
+                                    <span class="ltr:hidden">أسود - مقاس كبير</span>
+                                    <span class="rtl:hidden">Black - Large</span>
+                                </p>
+                                <div class="flex items-center mt-2">
+                                    <button type="button" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded" aria-label="Decrease quantity" data-event="click:decreaseQuantity">
+                                        <i class="fas fa-minus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                    <span class="mx-3 text-sm font-medium text-gray-900 dark:text-white" data-bind="item.quantity">1</span>
+                                    <button type="button" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded" aria-label="Increase quantity" data-event="click:increaseQuantity">
+                                        <i class="fas fa-plus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-right rtl:text-left">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white" data-bind="item.price">
+                                    <span class="ltr:hidden">٣٢,٠٠٠ ج.م</span>
+                                    <span class="rtl:hidden">EGP 32,000</span>
+                                </p>
+                                <button type="button" class="mt-1 text-xs text-accent-500 hover:text-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded" aria-label="Remove item" data-event="click:removeItem">
+                                    <span class="ltr:hidden">إزالة</span>
+                                    <span class="rtl:hidden">Remove</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Cart Item 2 -->
+                        <div class="flex items-center space-x-4 rtl:space-x-reverse p-4 bg-gray-50 dark:bg-gray-800 rounded-xl" data-bind="cartItem">
+                            <!-- Wireless earbuds for assistive technology device -->
+                            <img src="https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80" alt="Audio Earpiece" class="w-20 h-20 object-cover rounded-lg" data-mock-image="true" />
+                            
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-white truncate" data-bind="item.name">
+                                    <span class="ltr:hidden">سماعة أذن لاسلكية</span>
+                                    <span class="rtl:hidden">Wireless Earpiece</span>
+                                </h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400" data-bind="item.variant">
+                                    <span class="ltr:hidden">أبيض</span>
+                                    <span class="rtl:hidden">White</span>
+                                </p>
+                                <div class="flex items-center mt-2">
+                                    <button type="button" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded" aria-label="Decrease quantity">
+                                        <i class="fas fa-minus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                    <span class="mx-3 text-sm font-medium text-gray-900 dark:text-white" data-bind="item.quantity">1</span>
+                                    <button type="button" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded" aria-label="Increase quantity">
+                                        <i class="fas fa-plus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-right rtl:text-left">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white" data-bind="item.price">
+                                    <span class="ltr:hidden">١,٥٠٠ ج.م</span>
+                                    <span class="rtl:hidden">EGP 1,500</span>
+                                </p>
+                                <button type="button" class="mt-1 text-xs text-accent-500 hover:text-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded" aria-label="Remove item">
+                                    <span class="ltr:hidden">إزالة</span>
+                                    <span class="rtl:hidden">Remove</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+                
+                <!-- Footer -->
+                <div class="border-t border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-base font-medium text-gray-900 dark:text-white">
+                            <span class="ltr:hidden">المجموع</span>
+                            <span class="rtl:hidden">Total</span>
+                        </span>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white" data-bind="cart.total">
+                            <span class="ltr:hidden">٣٣,٥٠٠ ج.م</span>
+                            <span class="rtl:hidden">EGP 33,500</span>
+                        </span>
+                    </div>
+                    
+                    <button type="button" class="w-full bg-primary-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:proceedToCheckout">
+                        <span class="ltr:hidden">متابعة الدفع</span>
+                        <span class="rtl:hidden">Proceed to Checkout</span>
+                    </button>
+                    
+                    <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-2">
+                        <span class="ltr:hidden">شحن مجاني للطلبات أكثر من ٢٠,٠٠٠ ج.م</span>
+                        <span class="rtl:hidden">Free shipping on orders over EGP 20,000</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CartSidebar -->
+    </div>
+    
+    <!-- Main Content -->
+    <main id="main-content" class="min-h-screen">
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden" aria-labelledby="hero-title">
+            <!-- @COMPONENT: HeroSection [main product showcase with CTA] -->
+            <!-- Background gradient for modern tech aesthetic -->
+            <div class="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-secondary-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900"></div>
+            
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <!-- Content -->
+                    <div class="text-center lg:text-left rtl:lg:text-right">
+                        <h1 id="hero-title" class="text-4xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+                            <span class="ltr:hidden">نظارة تكنو فيجن</span>
+                            <span class="rtl:hidden">Techno Vision</span>
+                            <br>
+                            <span class="text-primary-600 dark:text-primary-400">
+                                <span class="ltr:hidden">المستقبل هنا</span>
+                                <span class="rtl:hidden">Smart Glasses</span>
+                            </span>
+                        </h1>
+                        
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl">
+                            <span class="ltr:hidden">نظارات إلكترونية ذكية بأربع وظائف أساسية: التعرف على الأشخاص، اكتشاف الحركة، تحديد العوائق، وتتبع المواقع.</span>
+                            <span class="rtl:hidden">Revolutionary smart glasses with four core functions: person recognition, motion detection, obstacle identification, and location tracking for enhanced independence.</span>
+                        </p>
+                        
+                        <!-- Core Features Pills -->
+                        <div class="flex flex-wrap gap-3 mb-8 justify-center lg:justify-start rtl:lg:justify-end">
+                            <div class="glass px-4 py-2 rounded-full">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <i class="fas fa-user-friends mr-2 rtl:mr-0 rtl:ml-2 text-primary-500" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">التعرف على الأشخاص</span>
+                                    <span class="rtl:hidden">Person Recognition</span>
+                                </span>
+                            </div>
+                            <div class="glass px-4 py-2 rounded-full">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <i class="fas fa-running mr-2 rtl:mr-0 rtl:ml-2 text-secondary-500" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">كشف الحركة</span>
+                                    <span class="rtl:hidden">Motion Detection</span>
+                                </span>
+                            </div>
+                            <div class="glass px-4 py-2 rounded-full">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <i class="fas fa-shield-alt mr-2 rtl:mr-0 rtl:ml-2 text-primary-500" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">تحديد العوائق</span>
+                                    <span class="rtl:hidden">Obstacle Detection</span>
+                                </span>
+                            </div>
+                            <div class="glass px-4 py-2 rounded-full">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <i class="fas fa-map-marker-alt mr-2 rtl:mr-0 rtl:ml-2 text-secondary-500" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">تتبع المواقع</span>
+                                    <span class="rtl:hidden">Location Tracking</span>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- CTA Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start rtl:lg:justify-end">
+                            <button type="button" class="bg-primary-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all transform hover:scale-105" data-event="click:startShopping" aria-describedby="cta-description">
+                                <span class="ltr:hidden">اشتري الآن</span>
+                                <span class="rtl:hidden">Shop Now</span>
+                            </button>
+                            <button type="button" class="glass border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all" data-event="click:watchDemo">
+                                <i class="fas fa-play mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                <span class="ltr:hidden">شاهد العرض</span>
+                                <span class="rtl:hidden">Watch Demo</span>
+                            </button>
+                        </div>
+                        
+                        <p id="cta-description" class="text-sm text-gray-500 dark:text-gray-400 mt-4">
+                            <span class="ltr:hidden">شحن مجاني • ضمان سنتين • تدريب مجاني</span>
+                            <span class="rtl:hidden">Free shipping • 2-year warranty • Free training included</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Product Image -->
+                    <div class="relative">
+                        <!-- Futuristic smart glasses with LED indicators and modern design -->
+                        <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600" alt="Techno Vision Smart Glasses" class="w-full h-auto rounded-3xl shadow-2xl" data-mock-image="true" />
+                        
+                        <!-- Floating Feature Cards -->
+                        <div class="absolute -top-4 -left-4 rtl:-left-auto rtl:-right-4 glass p-4 rounded-2xl max-w-48">
+                            <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                                <div class="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-eye text-white" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-900 dark:text-white">
+                                        <span class="ltr:hidden">رؤية ذكية</span>
+                                        <span class="rtl:hidden">Smart Vision</span>
+                                    </p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                                        <span class="ltr:hidden">تقنية الذكاء الاصطناعي</span>
+                                        <span class="rtl:hidden">AI Technology</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="absolute -bottom-4 -right-4 rtl:-right-auto rtl:-left-4 glass p-4 rounded-2xl max-w-48">
+                            <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                                <div class="w-10 h-10 bg-secondary-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-battery-full text-white" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-900 dark:text-white">
+                                        <span class="ltr:hidden">بطارية ١٢ ساعة</span>
+                                        <span class="rtl:hidden">12-Hour Battery</span>
+                                    </p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                                        <span class="ltr:hidden">شحن سريع</span>
+                                        <span class="rtl:hidden">Fast Charging</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: HeroSection -->
+        </section>
+        
+        <!-- Features Section -->
+        <section id="features" class="py-20 bg-white dark:bg-gray-800" aria-labelledby="features-title">
+            <!-- @COMPONENT: FeaturesSection [four core features with icons and descriptions] -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 id="features-title" class="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        <span class="ltr:hidden">الوظائف الأساسية</span>
+                        <span class="rtl:hidden">Core Features</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span class="ltr:hidden">أربع تقنيات متقدمة تعمل معًا لتوفير تجربة مساعدة شاملة وآمنة</span>
+                        <span class="rtl:hidden">Four advanced technologies working together to provide comprehensive and safe assistance</span>
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Feature 1: Person Recognition -->
+                    <div class="group text-center p-8 bg-gray-50 dark:bg-gray-700 rounded-3xl hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-primary-200 dark:group-hover:bg-primary-800 transition-colors">
+                            <i class="fas fa-user-friends text-2xl text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">التعرف على الأشخاص</span>
+                            <span class="rtl:hidden">Person Recognition</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="ltr:hidden">يحفظ ويتعرف على الوجوه المألوفة ويذكر الأسماء عبر السماعة مع إمكانية إضافة أشخاص جدد</span>
+                            <span class="rtl:hidden">Stores and recognizes familiar faces, announces names through earpiece with ability to add new people</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 2: Motion Detection -->
+                    <div class="group text-center p-8 bg-gray-50 dark:bg-gray-700 rounded-3xl hover:bg-secondary-50 dark:hover:bg-secondary-900/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-secondary-100 dark:bg-secondary-900 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-secondary-200 dark:group-hover:bg-secondary-800 transition-colors">
+                            <i class="fas fa-running text-2xl text-secondary-600 dark:text-secondary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">كشف الحركة</span>
+                            <span class="rtl:hidden">Motion Detection</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="ltr:hidden">ينبه فورياً عند اكتشاف حركة قريبة لضمان السلامة والتنبه للمحيط</span>
+                            <span class="rtl:hidden">Instantly alerts when nearby motion is detected to ensure safety and environmental awareness</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 3: Obstacle Detection -->
+                    <div class="group text-center p-8 bg-gray-50 dark:bg-gray-700 rounded-3xl hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-primary-200 dark:group-hover:bg-primary-800 transition-colors">
+                            <i class="fas fa-shield-alt text-2xl text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">تحديد العوائق</span>
+                            <span class="rtl:hidden">Obstacle Detection</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="ltr:hidden">يحدد الأرصفة والطرق والعوائق بدقة لتسهيل الحركة الآمنة</span>
+                            <span class="rtl:hidden">Precisely identifies sidewalks, roads, and obstacles to facilitate safe movement</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 4: Location Tracking -->
+                    <div class="group text-center p-8 bg-gray-50 dark:bg-gray-700 rounded-3xl hover:bg-secondary-50 dark:hover:bg-secondary-900/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-secondary-100 dark:bg-secondary-900 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-secondary-200 dark:group-hover:bg-secondary-800 transition-colors">
+                            <i class="fas fa-map-marker-alt text-2xl text-secondary-600 dark:text-secondary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">تتبع المواقع</span>
+                            <span class="rtl:hidden">Location Tracking</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="ltr:hidden">يساعد في التنقل الآمن بين الأماكن مع إرشادات صوتية واضحة</span>
+                            <span class="rtl:hidden">Assists in safe navigation between locations with clear audio guidance</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: FeaturesSection -->
+        </section>
+        
+        <!-- Products Section -->
+        <section id="products" class="py-20 bg-gray-50 dark:bg-gray-900" aria-labelledby="products-title">
+            <!-- @COMPONENT: ProductsSection [product catalog with filtering and cards] -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 id="products-title" class="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        <span class="ltr:hidden">منتجاتنا</span>
+                        <span class="rtl:hidden">Our Products</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span class="ltr:hidden">اختر النموذج المناسب لاحتياجاتك مع خيارات التدريب والصيانة</span>
+                        <span class="rtl:hidden">Choose the right model for your needs with training and maintenance options</span>
+                    </p>
+                </div>
+                
+                <!-- Product Filter Tabs -->
+                <div class="flex justify-center mb-12">
+                    <div class="glass rounded-2xl p-2" role="tablist" aria-label="Product categories">
+                        <button type="button" class="px-6 py-3 rounded-xl text-sm font-medium transition-all bg-primary-600 text-white" role="tab" aria-selected="true" aria-controls="all-products" id="tab-all">
+                            <span class="ltr:hidden">جميع المنتجات</span>
+                            <span class="rtl:hidden">All Products</span>
+                        </button>
+                        <button type="button" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700" role="tab" aria-selected="false" aria-controls="glasses-products" id="tab-glasses">
+                            <span class="ltr:hidden">النظارات</span>
+                            <span class="rtl:hidden">Glasses</span>
+                        </button>
+                        <button type="button" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700" role="tab" aria-selected="false" aria-controls="accessories-products" id="tab-accessories">
+                            <span class="ltr:hidden">الإكسسوارات</span>
+                            <span class="rtl:hidden">Accessories</span>
+                        </button>
+                        <button type="button" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700" role="tab" aria-selected="false" aria-controls="training-products" id="tab-training">
+                            <span class="ltr:hidden">التدريب</span>
+                            <span class="rtl:hidden">Training</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Products Grid -->
+                <div id="all-products" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" role="tabpanel" aria-labelledby="tab-all">
+                    <!-- @MAP: products.map(product => ( -->
+                    
+                    <!-- Product 1: Techno Vision Pro -->
+                    <div class="group bg-white dark:bg-gray-800 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-bind="product" data-mock="true">
+                        <div class="relative overflow-hidden">
+                            <!-- High-tech smart glasses with blue LED indicators and modern frame -->
+                            <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Techno Vision Pro Smart Glasses" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300" data-mock-image="true" />
+                            
+                            <!-- Product Badge -->
+                            <div class="absolute top-4 left-4 rtl:left-auto rtl:right-4 bg-primary-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                <span class="ltr:hidden">الأكثر مبيعاً</span>
+                                <span class="rtl:hidden">Bestseller</span>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="absolute top-4 right-4 rtl:right-auto rtl:left-4 opacity-0 group-hover:opacity-100 transition-opacity space-y-2">
+                                <button type="button" class="block w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Add to wishlist" data-event="click:addToWishlist">
+                                    <i class="fas fa-heart text-gray-600 dark:text-gray-400" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="block w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Quick view" data-event="click:quickView">
+                                    <i class="fas fa-eye text-gray-600 dark:text-gray-400" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white" data-bind="product.name">
+                                    <span class="ltr:hidden">تكنو فيجن برو</span>
+                                    <span class="rtl:hidden">Techno Vision Pro</span>
+                                </h3>
+                                <div class="flex items-center" aria-label="Rating">
+                                    <div class="flex text-yellow-400" role="img" aria-label="4.8 out of 5 stars">
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400 mr-1 rtl:mr-0 rtl:ml-1">4.8</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 dark:text-gray-300 mb-4" data-bind="product.description">
+                                <span class="ltr:hidden">النموذج المتقدم مع جميع الميزات الأساسية والذكاء الاصطناعي المحسن</span>
+                                <span class="rtl:hidden">Advanced model with all core features and enhanced AI capabilities</span>
+                            </p>
+                            
+                            <!-- Features List -->
+                            <ul class="space-y-2 mb-6">
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">تعرف متقدم على الأشخاص</span>
+                                    <span class="rtl:hidden">Advanced person recognition</span>
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">كشف حركة ٣٦٠ درجة</span>
+                                    <span class="rtl:hidden">360° motion detection</span>
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">بطارية ١٢ ساعة</span>
+                                    <span class="rtl:hidden">12-hour battery life</span>
+                                </li>
+                            </ul>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-2xl font-bold text-gray-900 dark:text-white" data-bind="product.price">
+                                        <span class="ltr:hidden">٣٢,٠٠٠ ج.م</span>
+                                        <span class="rtl:hidden">EGP 32,000</span>
+                                    </span>
+                                    <span class="text-sm text-gray-500 dark:text-gray-400 line-through mr-2 rtl:mr-0 rtl:ml-2" data-bind="product.originalPrice">
+                                        <span class="ltr:hidden">٣٨,٠٠٠ ج.م</span>
+                                        <span class="rtl:hidden">EGP 38,000</span>
+                                    </span>
+                                </div>
+                                <button type="button" class="bg-primary-600 text-white px-6 py-2 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:addToCart" aria-label="Add Techno Vision Pro to cart">
+                                    <span class="ltr:hidden">أضف للسلة</span>
+                                    <span class="rtl:hidden">Add to Cart</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product 2: Techno Vision Basic -->
+                    <div class="group bg-white dark:bg-gray-800 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-bind="product" data-mock="true">
+                        <div class="relative overflow-hidden">
+                            <!-- Sleek smart glasses with minimalist design and subtle tech elements -->
+                            <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Techno Vision Basic Smart Glasses" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300" data-mock-image="true" />
+                            
+                            <!-- Product Badge -->
+                            <div class="absolute top-4 left-4 rtl:left-auto rtl:right-4 bg-secondary-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                <span class="ltr:hidden">للمبتدئين</span>
+                                <span class="rtl:hidden">Beginner</span>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="absolute top-4 right-4 rtl:right-auto rtl:left-4 opacity-0 group-hover:opacity-100 transition-opacity space-y-2">
+                                <button type="button" class="block w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Add to wishlist">
+                                    <i class="fas fa-heart text-gray-600 dark:text-gray-400" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="block w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Quick view">
+                                    <i class="fas fa-eye text-gray-600 dark:text-gray-400" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                    <span class="ltr:hidden">تكنو فيجن بيسك</span>
+                                    <span class="rtl:hidden">Techno Vision Basic</span>
+                                </h3>
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400" role="img" aria-label="4.5 out of 5 stars">
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star-half-alt" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400 mr-1 rtl:mr-0 rtl:ml-1">4.5</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                <span class="ltr:hidden">نسخة مبسطة مع الميزات الأساسية المثالية للاستخدام اليومي</span>
+                                <span class="rtl:hidden">Simplified version with essential features perfect for daily use</span>
+                            </p>
+                            
+                            <!-- Features List -->
+                            <ul class="space-y-2 mb-6">
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">كشف العوائق الأساسي</span>
+                                    <span class="rtl:hidden">Basic obstacle detection</span>
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">تنبيهات صوتية</span>
+                                    <span class="rtl:hidden">Audio alerts</span>
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">بطارية ٨ ساعات</span>
+                                    <span class="rtl:hidden">8-hour battery life</span>
+                                </li>
+                            </ul>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                                        <span class="ltr:hidden">١٨,٠٠٠ ج.م</span>
+                                        <span class="rtl:hidden">EGP 18,000</span>
+                                    </span>
+                                </div>
+                                <button type="button" class="bg-primary-600 text-white px-6 py-2 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:addToCart" aria-label="Add Techno Vision Basic to cart">
+                                    <span class="ltr:hidden">أضف للسلة</span>
+                                    <span class="rtl:hidden">Add to Cart</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product 3: Wireless Earpiece -->
+                    <div class="group bg-white dark:bg-gray-800 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-bind="product" data-mock="true">
+                        <div class="relative overflow-hidden">
+                            <!-- Modern wireless earbuds in charging case with premium design -->
+                            <img src="https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Wireless Audio Earpiece" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300" data-mock-image="true" />
+                            
+                            <!-- Product Badge -->
+                            <div class="absolute top-4 left-4 rtl:left-auto rtl:right-4 bg-accent-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                <span class="ltr:hidden">إكسسوار</span>
+                                <span class="rtl:hidden">Accessory</span>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="absolute top-4 right-4 rtl:right-auto rtl:left-4 opacity-0 group-hover:opacity-100 transition-opacity space-y-2">
+                                <button type="button" class="block w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Add to wishlist">
+                                    <i class="fas fa-heart text-gray-600 dark:text-gray-400" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="block w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="Quick view">
+                                    <i class="fas fa-eye text-gray-600 dark:text-gray-400" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                    <span class="ltr:hidden">سماعة أذن لاسلكية</span>
+                                    <span class="rtl:hidden">Wireless Earpiece</span>
+                                </h3>
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400" role="img" aria-label="4.7 out of 5 stars">
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400 mr-1 rtl:mr-0 rtl:ml-1">4.7</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                <span class="ltr:hidden">سماعة عالية الجودة للحصول على أفضل تجربة صوتية مع النظارة</span>
+                                <span class="rtl:hidden">High-quality earpiece for the best audio experience with the glasses</span>
+                            </p>
+                            
+                            <!-- Features List -->
+                            <ul class="space-y-2 mb-6">
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">اتصال بلوتوث محسن</span>
+                                    <span class="rtl:hidden">Enhanced Bluetooth connection</span>
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">مقاوم للماء</span>
+                                    <span class="rtl:hidden">Water resistant</span>
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <i class="fas fa-check text-secondary-500 mr-2 rtl:mr-0 rtl:ml-2" aria-hidden="true"></i>
+                                    <span class="ltr:hidden">شحن سريع</span>
+                                    <span class="rtl:hidden">Fast charging</span>
+                                </li>
+                            </ul>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                                        <span class="ltr:hidden">١,٥٠٠ ج.م</span>
+                                        <span class="rtl:hidden">EGP 1,500</span>
+                                    </span>
+                                </div>
+                                <button type="button" class="bg-primary-600 text-white px-6 py-2 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:addToCart" aria-label="Add Wireless Earpiece to cart">
+                                    <span class="ltr:hidden">أضف للسلة</span>
+                                    <span class="rtl:hidden">Add to Cart</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- @END_MAP )) -->
+                </div>
+                
+                <!-- View All Products Button -->
+                <div class="text-center mt-12">
+                    <button type="button" class="glass border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all" data-event="click:viewAllProducts">
+                        <span class="ltr:hidden">مشاهدة جميع المنتجات</span>
+                        <span class="rtl:hidden">View All Products</span>
+                        <i class="fas fa-arrow-right mr-2 rtl:mr-0 rtl:ml-2 rtl:rotate-180" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ProductsSection -->
+        </section>
+        
+        <!-- Training Section -->
+        <section id="training" class="py-20 bg-white dark:bg-gray-800" aria-labelledby="training-title">
+            <!-- @COMPONENT: TrainingSection [training programs and booking system] -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 id="training-title" class="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        <span class="ltr:hidden">التدريب والدعم</span>
+                        <span class="rtl:hidden">Training & Support</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span class="ltr:hidden">برامج تدريبية شاملة لضمان الاستفادة القصوى من تقنية تكنو فيجن</span>
+                        <span class="rtl:hidden">Comprehensive training programs to ensure maximum benefit from Techno Vision technology</span>
+                    </p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <!-- Training Content -->
+                    <div>
+                        <div class="space-y-8">
+                            <!-- Training Program 1 -->
+                            <div class="flex items-start space-x-4 rtl:space-x-reverse">
+                                <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-graduation-cap text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                                        <span class="ltr:hidden">تدريب المستخدم</span>
+                                        <span class="rtl:hidden">User Training</span>
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-300">
+                                        <span class="ltr:hidden">جلسات تدريبية فردية مع خبراء متخصصين لتعلم استخدام جميع ميزات النظارة</span>
+                                        <span class="rtl:hidden">Individual training sessions with specialized experts to learn all glasses features</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Training Program 2 -->
+                            <div class="flex items-start space-x-4 rtl:space-x-reverse">
+                                <div class="w-12 h-12 bg-secondary-100 dark:bg-secondary-900 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-users text-secondary-600 dark:text-secondary-400" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                                        <span class="ltr:hidden">تدريب المرافق</span>
+                                        <span class="rtl:hidden">Companion Training</span>
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-300">
+                                        <span class="ltr:hidden">تدريب للأسرة والمرافقين على كيفية المساعدة والدعم الأمثل</span>
+                                        <span class="rtl:hidden">Training for family and companions on optimal assistance and support</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Training Program 3 -->
+                            <div class="flex items-start space-x-4 rtl:space-x-reverse">
+                                <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-mobile-alt text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                                        <span class="ltr:hidden">تطبيق المرافق</span>
+                                        <span class="rtl:hidden">Companion App</span>
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-300">
+                                        <span class="ltr:hidden">تطبيق محمول للمرافقين لمتابعة الحالة والصيانة الدورية</span>
+                                        <span class="rtl:hidden">Mobile app for companions to monitor status and regular maintenance</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Training Booking CTA -->
+                        <div class="mt-12 p-6 bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-3xl">
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                                <span class="ltr:hidden">احجز جلسة تدريبية مجانية</span>
+                                <span class="rtl:hidden">Book a Free Training Session</span>
+                            </h4>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                <span class="ltr:hidden">احصل على جلسة تدريبية مجانية مع خبير معتمد</span>
+                                <span class="rtl:hidden">Get a free training session with a certified expert</span>
+                            </p>
+                            <button type="button" class="bg-primary-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:bookTraining">
+                                <span class="ltr:hidden">احجز الآن</span>
+                                <span class="rtl:hidden">Book Now</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Training Image -->
+                    <div class="relative">
+                        <!-- Professional training session with instructor helping visually impaired person with assistive technology -->
+                        <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=800" alt="Training session with assistive technology specialist" class="w-full h-auto rounded-3xl shadow-2xl" data-mock-image="true" />
+                        
+                        <!-- Training Stats Overlay -->
+                        <div class="absolute bottom-6 left-6 right-6 glass p-6 rounded-2xl">
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <div>
+                                    <div class="text-2xl font-bold text-gray-900 dark:text-white">500+</div>
+                                    <div class="text-xs text-gray-600 dark:text-gray-400">
+                                        <span class="ltr:hidden">متدرب</span>
+                                        <span class="rtl:hidden">Trainees</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-gray-900 dark:text-white">98%</div>
+                                    <div class="text-xs text-gray-600 dark:text-gray-400">
+                                        <span class="ltr:hidden">رضا</span>
+                                        <span class="rtl:hidden">Satisfaction</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-gray-900 dark:text-white">24/7</div>
+                                    <div class="text-xs text-gray-600 dark:text-gray-400">
+                                        <span class="ltr:hidden">دعم</span>
+                                        <span class="rtl:hidden">Support</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: TrainingSection -->
+        </section>
+        
+        <!-- Customer Support Section -->
+        <section id="support" class="py-20 bg-gray-50 dark:bg-gray-900" aria-labelledby="support-title">
+            <!-- @COMPONENT: SupportSection [customer support options and warranty info] -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 id="support-title" class="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        <span class="ltr:hidden">الدعم والضمان</span>
+                        <span class="rtl:hidden">Support & Warranty</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span class="ltr:hidden">دعم شامل وضمان ممتد لراحة البال الكاملة</span>
+                        <span class="rtl:hidden">Comprehensive support and extended warranty for complete peace of mind</span>
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Support Option 1: Live Chat -->
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 text-center hover:shadow-lg transition-shadow">
+                        <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-comments text-2xl text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">دردشة مباشرة</span>
+                            <span class="rtl:hidden">Live Chat</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6">
+                            <span class="ltr:hidden">تحدث مع خبرائنا على مدار الساعة</span>
+                            <span class="rtl:hidden">Chat with our experts 24/7</span>
+                        </p>
+                        <button type="button" class="w-full bg-primary-600 text-white py-3 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:startChat">
+                            <span class="ltr:hidden">ابدأ المحادثة</span>
+                            <span class="rtl:hidden">Start Chat</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Support Option 2: Phone Support -->
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 text-center hover:shadow-lg transition-shadow">
+                        <div class="w-16 h-16 bg-secondary-100 dark:bg-secondary-900 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-phone text-2xl text-secondary-600 dark:text-secondary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">الدعم الهاتفي</span>
+                            <span class="rtl:hidden">Phone Support</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6">
+                            <span class="ltr:hidden">اتصل بنا مباشرة للحصول على المساعدة</span>
+                            <span class="rtl:hidden">Call us directly for immediate assistance</span>
+                        </p>
+                        <button type="button" class="w-full bg-secondary-600 text-white py-3 rounded-xl font-medium hover:bg-secondary-700 focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2 transition-colors" data-event="click:callSupport">
+                            <span class="ltr:hidden">اتصل الآن</span>
+                            <span class="rtl:hidden">Call Now</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Support Option 3: Video Support -->
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 text-center hover:shadow-lg transition-shadow">
+                        <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-video text-2xl text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span class="ltr:hidden">دعم مرئي</span>
+                            <span class="rtl:hidden">Video Support</span>
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6">
+                            <span class="ltr:hidden">جلسة دعم مرئية مع فريق التقنية</span>
+                            <span class="rtl:hidden">Visual support session with technical team</span>
+                        </p>
+                        <button type="button" class="w-full bg-primary-600 text-white py-3 rounded-xl font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors" data-event="click:scheduleVideo">
+                            <span class="ltr:hidden">احجز جلسة</span>
+                            <span class="rtl:hidden">Schedule Session</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Warranty Information -->
+                <div class="mt-16 bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-3xl p-8 lg:p-12">
+                    <div class="grid lg:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-6">
+                                <span class="ltr:hidden">ضمان شامل لمدة سنتين</span>
+                                <span class="rtl:hidden">2-Year Comprehensive Warranty</span>
+                            </h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-center">
+                                    <i class="fas fa-shield-alt text-secondary-500 mr-3 rtl:mr-0 rtl:ml-3" aria-hidden="true"></i>
+                                    <span class="text-gray-700 dark:text-gray-300">
+                                        <span class="ltr:hidden">ضمان ضد عيوب التصنيع</span>
+                                        <span class="rtl:hidden">Manufacturing defects warranty</span>
+                                    </span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-tools text-secondary-500 mr-3 rtl:mr-0 rtl:ml-3" aria-hidden="true"></i>
+                                    <span class="text-gray-700 dark:text-gray-300">
+                                        <span class="ltr:hidden">صيانة مجانية شاملة</span>
+                                        <span class="rtl:hidden">Free comprehensive maintenance</span>
+                                    </span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-sync-alt text-secondary-500 mr-3 rtl:mr-0 rtl:ml-3" aria-hidden="true"></i>
+                                    <span class="text-gray-700 dark:text-gray-300">
+                                        <span class="ltr:hidden">تحديثات البرمجيات مجانية</span>
+                                        <span class="rtl:hidden">Free software updates</span>
+                                    </span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-exchange-alt text-secondary-500 mr-3 rtl:mr-0 rtl:ml-3" aria-hidden="true"></i>
+                                    <span class="text-gray-700 dark:text-gray-300">
+                                        <span class="ltr:hidden">استبدال فوري في حالة العطل</span>
+                                        <span class="rtl:hidden">Immediate replacement in case of malfunction</span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="text-center lg:text-right rtl:lg:text-left">
+                            <!-- Customer service representative helping with assistive technology device -->
+                            <img src="https://images.unsplash.com/photo-1553484771-371a605b060b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Customer support representative" class="w-full max-w-md mx-auto rounded-2xl shadow-lg" data-mock-image="true" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: SupportSection -->
+        </section>
+        
+        <!-- Admin Dashboard Section (for admin users) -->
+        <section id="admin-dashboard" class="py-20 bg-white dark:bg-gray-800 hidden" aria-labelledby="admin-title" data-implementation="Show only for admin users">
+            <!-- @COMPONENT: AdminDashboard [admin interface for managing products, orders, customers] -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8">
+                    <h2 id="admin-title" class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                        <span class="ltr:hidden">لوحة إدارة المتجر</span>
+                        <span class="rtl:hidden">Store Admin Dashboard</span>
+                    </h2>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <span class="ltr:hidden">إدارة شاملة للمنتجات والطلبات والعملاء</span>
+                        <span class="rtl:hidden">Comprehensive management of products, orders, and customers</span>
+                    </p>
+                </div>
+                
+                <!-- Admin Stats -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    <div class="bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl p-6 text-white" data-bind="stats.totalOrders">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-primary-100 text-sm">
+                                    <span class="ltr:hidden">إجمالي الطلبات</span>
+                                    <span class="rtl:hidden">Total Orders</span>
+                                </p>
+                                <p class="text-2xl font-bold">1,234</p>
+                            </div>
+                            <i class="fas fa-shopping-cart text-3xl text-primary-200" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-secondary-500 to-secondary-600 rounded-2xl p-6 text-white" data-bind="stats.totalRevenue">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-secondary-100 text-sm">
+                                    <span class="ltr:hidden">إجمالي الإيرادات</span>
+                                    <span class="rtl:hidden">Total Revenue</span>
+                                </p>
+                                <p class="text-2xl font-bold">
+                                    <span class="ltr:hidden">٢.٥ مليون ج.م</span>
+                                    <span class="rtl:hidden">EGP 2.5M</span>
+                                </p>
+                            </div>
+                            <i class="fas fa-chart-line text-3xl text-secondary-200" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-accent-500 to-accent-600 rounded-2xl p-6 text-white" data-bind="stats.activeCustomers">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-red-100 text-sm">
+                                    <span class="ltr:hidden">العملاء النشطون</span>
+                                    <span class="rtl:hidden">Active Customers</span>
+                                </p>
+                                <p class="text-2xl font-bold">567</p>
+                            </div>
+                            <i class="fas fa-users text-3xl text-red-200" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-gray-600 to-gray-700 rounded-2xl p-6 text-white" data-bind="stats.totalProducts">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-200 text-sm">
+                                    <span class="ltr:hidden">إجمالي المنتجات</span>
+                                    <span class="rtl:hidden">Total Products</span>
+                                </p>
+                                <p class="text-2xl font-bold">12</p>
+                            </div>
+                            <i class="fas fa-box text-3xl text-gray-300" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Admin Tabs -->
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl" role="tablist" aria-label="Admin sections">
+                    <div class="border-b border-gray-200 dark:border-gray-600">
+                        <nav class="flex space-x-8 rtl:space-x-reverse px-6" aria-label="Admin tabs">
+                            <button type="button" class="py-4 px-1 border-b-2 border-primary-500 font-medium text-sm text-primary-600 dark:text-primary-400" role="tab" aria-selected="true" aria-controls="orders-panel" id="orders-tab">
+                                <span class="ltr:hidden">الطلبات</span>
+                                <span class="rtl:hidden">Orders</span>
+                            </button>
+                            <button type="button" class="py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300" role="tab" aria-selected="false" aria-controls="products-panel" id="products-tab">
+                                <span class="ltr:hidden">المنتجات</span>
+                                <span class="rtl:hidden">Products</span>
+                            </button>
+                            <button type="button" class="py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300" role="tab" aria-selected="false" aria-controls="customers-panel" id="customers-tab">
+                                <span class="ltr:hidden">العملاء</span>
+                                <span class="rtl:hidden">Customers</span>
+                            </button>
+                        </nav>
+                    </div>
+                    
+                    <!-- Orders Panel -->
+                    <div id="orders-panel" class="p-6" role="tabpanel" aria-labelledby="orders-tab">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600" data-implementation="Implement with real order data">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                            <span class="ltr:hidden">رقم الطلب</span>
+                                            <span class="rtl:hidden">Order ID</span>
+                                        </th>
+                                        <th scope="col" class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                            <span class="ltr:hidden">العميل</span>
+                                            <span class="rtl:hidden">Customer</span>
+                                        </th>
+                                        <th scope="col" class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                            <span class="ltr:hidden">المبلغ</span>
+                                            <span class="rtl:hidden">Amount</span>
+                                        </th>
+                                        <th scope="col" class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                            <span class="ltr:hidden">الحالة</span>
+                                            <span class="rtl:hidden">Status</span>
+                                        </th>
+                                        <th scope="col" class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                            <span class="ltr:hidden">الإجراءات</span>
+                                            <span class="rtl:hidden">Actions</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600" data-mock="true">
+                                    <!-- @MAP: orders.map(order => ( -->
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700" data-bind="order">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">#12345</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Ahmed Hassan</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                            <span class="ltr:hidden">٣٢,٠٠٠ ج.م</span>
+                                            <span class="rtl:hidden">EGP 32,000</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-secondary-100 text-secondary-800 dark:bg-secondary-900 dark:text-secondary-200">
+                                                <span class="ltr:hidden">مكتمل</span>
+                                                <span class="rtl:hidden">Completed</span>
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button type="button" class="text-primary-600 dark:text-primary-400 hover:text-primary-900 dark:hover:text-primary-300 mr-3 rtl:mr-0 rtl:ml-3" data-event="click:viewOrder">
+                                                <span class="ltr:hidden">عرض</span>
+                                                <span class="rtl:hidden">View</span>
+                                            </button>
+                                            <button type="button" class="text-accent-600 dark:text-accent-400 hover:text-accent-900 dark:hover:text-accent-300" data-event="click:editOrder">
+                                                <span class="ltr:hidden">تعديل</span>
+                                                <span class="rtl:hidden">Edit</span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: AdminDashboard -->
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white" role="contentinfo">
+        <!-- @COMPONENT: Footer [site links, contact info, social media] -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div>
+                    <div class="flex items-center space-x-2 rtl:space-x-reverse mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-glasses text-white text-lg" aria-hidden="true"></i>
+                        </div>
+                        <div class="text-xl font-bold">
+                            <span class="ltr:hidden">تكنو فيجن</span>
+                            <span class="rtl:hidden">Techno Vision</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        <span class="ltr:hidden">تقنية متقدمة لتحسين حياة فاقدي البصر والمساعدة في تحقيق الاستقلالية</span>
+                        <span class="rtl:hidden">Advanced technology to improve the lives of the visually impaired and help achieve independence</span>
+                    </p>
+                    <div class="flex space-x-4 rtl:space-x-reverse">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Facebook">
+                            <i class="fab fa-facebook text-xl" aria-hidden="true"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Twitter">
+                            <i class="fab fa-twitter text-xl" aria-hidden="true"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin text-xl" aria-hidden="true"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Instagram">
+                            <i class="fab fa-instagram text-xl" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Products -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">
+                        <span class="ltr:hidden">المنتجات</span>
+                        <span class="rtl:hidden">Products</span>
+                    </h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">تكنو فيجن برو</span>
+                            <span class="rtl:hidden">Techno Vision Pro</span>
+                        </a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">تكنو فيجن بيسك</span>
+                            <span class="rtl:hidden">Techno Vision Basic</span>
+                        </a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">الإكسسوارات</span>
+                            <span class="rtl:hidden">Accessories</span>
+                        </a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">باقات التدريب</span>
+                            <span class="rtl:hidden">Training Packages</span>
+                        </a></li>
+                    </ul>
+                </div>
+                
+                <!-- Support -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">
+                        <span class="ltr:hidden">الدعم</span>
+                        <span class="rtl:hidden">Support</span>
+                    </h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">مركز المساعدة</span>
+                            <span class="rtl:hidden">Help Center</span>
+                        </a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">التدريب</span>
+                            <span class="rtl:hidden">Training</span>
+                        </a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">الضمان</span>
+                            <span class="rtl:hidden">Warranty</span>
+                        </a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <span class="ltr:hidden">اتصل بنا</span>
+                            <span class="rtl:hidden">Contact Us</span>
+                        </a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">
+                        <span class="ltr:hidden">التواصل</span>
+                        <span class="rtl:hidden">Contact</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <i class="fas fa-phone mr-3 rtl:mr-0 rtl:ml-3 text-primary-400" aria-hidden="true"></i>
+                            <span class="text-gray-400">+20 123 456 7890</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope mr-3 rtl:mr-0 rtl:ml-3 text-primary-400" aria-hidden="true"></i>
+                            <span class="text-gray-400">info@technovision.com</span>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-map-marker-alt mr-3 rtl:mr-0 rtl:ml-3 text-primary-400 mt-1" aria-hidden="true"></i>
+                            <span class="text-gray-400">
+                                <span class="ltr:hidden">القاهرة، مصر</span>
+                                <span class="rtl:hidden">Cairo, Egypt</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer Bottom -->
+            <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">
+                    <span class="ltr:hidden">© ٢٠٢٤ تكنو فيجن. جميع الحقوق محفوظة.</span>
+                    <span class="rtl:hidden">© 2024 Techno Vision. All rights reserved.</span>
+                </p>
+                <div class="flex space-x-6 rtl:space-x-reverse mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">
+                        <span class="ltr:hidden">سياسة الخصوصية</span>
+                        <span class="rtl:hidden">Privacy Policy</span>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">
+                        <span class="ltr:hidden">الشروط والأحكام</span>
+                        <span class="rtl:hidden">Terms & Conditions</span>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">
+                        <span class="ltr:hidden">بيان إمكانية الوصول</span>
+                        <span class="rtl:hidden">Accessibility Statement</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Footer -->
+    </footer>
+    
+    <!-- Scripts -->
+    <script>
+        // TODO: Implement business logic, API calls, or state management
+        (function() {
+            'use strict';
+            
+            // Accessibility features
+            const accessibilityPanel = document.getElementById('accessibility-panel');
+            const accessibilityBtn = document.getElementById('accessibility-btn');
+            const closeAccessibility = document.getElementById('close-accessibility');
+            const fontSizeSlider = document.getElementById('font-size-slider');
+            const fontSizeValue = document.getElementById('font-size-value');
+            const contrastToggle = document.getElementById('contrast-toggle');
+            const audioToggle = document.getElementById('audio-toggle');
+            
+            // Cart functionality
+            const cartSidebar = document.getElementById('cart-sidebar');
+            const cartBtn = document.getElementById('cart-btn');
+            const closeCart = document.getElementById('close-cart');
+            
+            // Mobile menu
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            // Language switcher
+            const languageBtn = document.getElementById('language-btn');
+            const languageMenu = document.getElementById('language-menu');
+            
+            // User menu
+            const userMenuBtn = document.getElementById('user-menu-btn');
+            const userMenu = document.getElementById('user-menu');
+            
+            // Event listeners
+            if (accessibilityBtn) {
+                accessibilityBtn.addEventListener('click', function() {
+                    accessibilityPanel.classList.toggle('hidden');
+                });
+            }
+            
+            if (closeAccessibility) {
+                closeAccessibility.addEventListener('click', function() {
+                    accessibilityPanel.classList.add('hidden');
+                });
+            }
+            
+            if (fontSizeSlider) {
+                fontSizeSlider.addEventListener('input', function() {
+                    const value = this.value;
+                    fontSizeValue.textContent = value + '%';
+                    document.documentElement.style.fontSize = (16 * value / 100) + 'px';
+                });
+            }
+            
+            if (contrastToggle) {
+                contrastToggle.addEventListener('click', function() {
+                    document.body.classList.toggle('high-contrast');
+                    const isActive = document.body.classList.contains('high-contrast');
+                    this.setAttribute('aria-checked', isActive);
+                    const indicator = this.querySelector('span');
+                    if (isActive) {
+                        indicator.classList.add('translate-x-5');
+                    } else {
+                        indicator.classList.remove('translate-x-5');
+                    }
+                });
+            }
+            
+            if (audioToggle) {
+                audioToggle.addEventListener('click', function() {
+                    // TODO: Implement audio guidance functionality
+                    const isActive = this.getAttribute('aria-checked') === 'true';
+                    this.setAttribute('aria-checked', !isActive);
+                    const indicator = this.querySelector('span');
+                    if (!isActive) {
+                        indicator.classList.add('translate-x-5');
+                    } else {
+                        indicator.classList.remove('translate-x-5');
+                    }
+                });
+            }
+            
+            if (cartBtn) {
+                cartBtn.addEventListener('click', function() {
+                    cartSidebar.classList.remove('hidden');
+                    cartSidebar.style.transform = 'translateX(0)';
+                    cartBtn.classList.add('cart-bounce');
+                    setTimeout(() => cartBtn.classList.remove('cart-bounce'), 300);
+                });
+            }
+            
+            if (closeCart) {
+                closeCart.addEventListener('click', function() {
+                    cartSidebar.style.transform = 'translateX(100%)';
+                    <!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techno Vision | تكنو فيجن - Smart Glasses for Enhanced Vision</title>
+    <meta name="description" content="Revolutionary smart glasses with AI-powered features for blind and low-vision users. Person recognition, movement detection, obstacle identification, and location tracking.">
+    
+    <!-- Accessibility & SEO -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                    'arabic': ['IBM Plex Sans Arabic', 'sans-serif']
+                },
+                colors: {
+                    primary: {
+                        50: '#EFF6FF',
+                        100: '#DBEAFE',
+                        500: '#2563EB',
+                        600: '#1D4ED8',
+                        700: '#1E40AF',
+                        900: '#1E3A8A'
+                    },
+                    secondary: {
+                        500: '#7C3AED',
+                        600: '#7C2D12'
+                    }
+                },
+                animation: {
+                    'fade-in': 'fadeIn 0.5s ease-in-out',
+                    'slide-up': 'slideUp 0.6s ease-out'
+                }
+            }
+        }
+    };
+    </script>
+    
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .dark .glassmorphism {
+            background: rgba(30, 30, 30, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* RTL Support */
+        [dir="rtl"] {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        
+        [dir="rtl"] .ltr-only {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Accessibility Features */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: #000;
+            color: #fff;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 1000;
+        }
+        
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* High Contrast Mode */
+        .high-contrast {
+            filter: contrast(150%);
+        }
+        
+        .high-contrast * {
+            background: #000 !important;
+            color: #fff !important;
+            border-color: #fff !important;
+        }
+        
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Focus Management */
+        .focus-ring:focus {
+            outline: 3px solid #2563EB;
+            outline-offset: 2px;
+        }
+        
+        /* Screen Reader Only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+
+<body class="font-inter bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Skip Links -->
+    <a href="#main-content" class="skip-link focus-ring">Skip to main content</a>
+    <a href="#navigation" class="skip-link focus-ring">Skip to navigation</a>
+    
+    <!-- Accessibility Toolbar -->
+    <!-- @COMPONENT: AccessibilityToolbar -->
+    <div id="accessibility-toolbar" class="bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 py-2" role="toolbar" aria-label="Accessibility Options">
+        <div class="container mx-auto px-4 flex flex-wrap items-center justify-center gap-4 text-sm">
+            <button class="focus-ring px-3 py-1 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors" onclick="toggleFontSize()" aria-label="Increase font size">
+                <i class="fas fa-text-height mr-2" aria-hidden="true"></i>
+                <span data-en="Font Size" data-ar="حجم الخط">Font Size</span>
+            </button>
+            <button class="focus-ring px-3 py-1 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors" onclick="toggleContrast()" aria-label="Toggle high contrast mode">
+                <i class="fas fa-adjust mr-2" aria-hidden="true"></i>
+                <span data-en="High Contrast" data-ar="التباين العالي">High Contrast</span>
+            </button>
+            <button class="focus-ring px-3 py-1 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors" onclick="toggleAudioGuide()" aria-label="Toggle audio guidance">
+                <i class="fas fa-volume-up mr-2" aria-hidden="true"></i>
+                <span data-en="Audio Guide" data-ar="الدليل الصوتي">Audio Guide</span>
+            </button>
+            <button class="focus-ring px-3 py-1 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors" onclick="toggleLanguage()" aria-label="Switch language">
+                <i class="fas fa-language mr-2" aria-hidden="true"></i>
+                <span data-en="عربي" data-ar="English">عربي</span>
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AccessibilityToolbar -->
+
+    <!-- Navigation -->
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white dark:bg-gray-900 shadow-lg sticky top-0 z-50" role="banner">
+        <nav id="navigation" class="container mx-auto px-4 py-4" role="navigation" aria-label="Main navigation">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="focus-ring flex items-center space-x-2" aria-label="Techno Vision Home">
+                        <div class="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-glasses text-white text-xl" aria-hidden="true"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white ltr-only">
+                            <span data-en="Techno Vision" data-ar="تكنو فيجن">Techno Vision</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#products" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors" data-en="Products" data-ar="المنتجات">Products</a>
+                    <a href="#features" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors" data-en="Features" data-ar="المميزات">Features</a>
+                    <a href="#store" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors" data-en="Store" data-ar="المتجر">Store</a>
+                    <a href="#support" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors" data-en="Support" data-ar="الدعم">Support</a>
+                    <a href="#training" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors" data-en="Training" data-ar="التدريب">Training</a>
+                </div>
+
+                <!-- Cart & Account -->
+                <div class="flex items-center space-x-4">
+                    <button class="focus-ring relative p-2 text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors" aria-label="Shopping cart">
+                        <i class="fas fa-shopping-cart text-xl" aria-hidden="true"></i>
+                        <span class="absolute -top-1 -right-1 bg-primary-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center" data-mock="true">3</span>
+                        <span class="sr-only">3 items in cart</span>
+                    </button>
+                    <button class="focus-ring px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors" data-en="Sign In" data-ar="تسجيل الدخول">Sign In</button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden focus-ring p-2 text-gray-700 dark:text-gray-300" aria-label="Open navigation menu" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Menu -->
+            <div id="mobile-menu" class="md:hidden mt-4 pb-4 border-t border-gray-200 dark:border-gray-700 hidden" role="menu">
+                <div class="flex flex-col space-y-3 pt-4">
+                    <a href="#products" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors py-2" role="menuitem" data-en="Products" data-ar="المنتجات">Products</a>
+                    <a href="#features" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors py-2" role="menuitem" data-en="Features" data-ar="المميزات">Features</a>
+                    <a href="#store" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors py-2" role="menuitem" data-en="Store" data-ar="المتجر">Store</a>
+                    <a href="#support" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors py-2" role="menuitem" data-en="Support" data-ar="الدعم">Support</a>
+                    <a href="#training" class="focus-ring text-gray-700 dark:text-gray-300 hover:text-primary-500 transition-colors py-2" role="menuitem" data-en="Training" data-ar="التدريب">Training</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <main id="main-content" role="main">
+        <!-- Hero Section -->
+        <!-- @COMPONENT: Hero -->
+        <section class="relative bg-gradient-to-br from-primary-50 to-secondary-50 dark:from-gray-900 dark:to-gray-800 py-20" role="banner">
+            <div class="container mx-auto px-4">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="animate-slide-up">
+                        <h1 class="text-4xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+                            <span data-en="Revolutionary" data-ar="ثورية">Revolutionary</span><br>
+                            <span class="text-primary-500" data-en="Smart Glasses" data-ar="نظارات ذكية">Smart Glasses</span><br>
+                            <span data-en="for Enhanced Vision" data-ar="لتحسين الرؤية">for Enhanced Vision</span>
+                        </h1>
+                        
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
+                            <span data-en="Empowering blind and low-vision users with AI-powered person recognition, movement detection, obstacle identification, and location tracking." data-ar="تمكين فاقدي البصر وضعاف البصر بالذكاء الاصطناعي للتعرف على الأشخاص واكتشاف الحركة وتحديد العوائق وتتبع الموقع.">
+                                Empowering blind and low-vision users with AI-powered person recognition, movement detection, obstacle identification, and location tracking.
+                            </span>
+                        </p>
+
+                        <!-- Trust Badges -->
+                        <div class="flex flex-wrap items-center gap-6 mb-8">
+                            <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                                <i class="fas fa-shield-alt text-green-500" aria-hidden="true"></i>
+                                <span data-en="WCAG 2.2 AA Compliant" data-ar="متوافق مع WCAG 2.2 AA">WCAG 2.2 AA Compliant</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                                <i class="fas fa-certificate text-blue-500" aria-hidden="true"></i>
+                                <span data-en="FDA Approved" data-ar="معتمد من FDA">FDA Approved</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                                <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                                <span data-en="4.9/5 Rating" data-ar="تقييم 4.9/5">4.9/5 Rating</span>
+                            </div>
+                        </div>
+
+                        <!-- CTA Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button class="focus-ring px-8 py-4 bg-primary-500 text-white text-lg font-semibold rounded-xl hover:bg-primary-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                                <span data-en="Shop Now - Starting at EGP 15,000" data-ar="تسوق الآن - ابتداءً من 15,000 جنيه">Shop Now - Starting at EGP 15,000</span>
+                            </button>
+                            <button class="focus-ring px-8 py-4 border-2 border-primary-500 text-primary-500 text-lg font-semibold rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900 transition-all duration-300">
+                                <i class="fas fa-play mr-2" aria-hidden="true"></i>
+                                <span data-en="Watch Demo" data-ar="شاهد العرض التوضيحي">Watch Demo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hero Image -->
+                    <div class="relative animate-fade-in">
+                        <!-- Modern smart glasses displayed on an elegant stand -->
+                        <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600" 
+                             alt="Modern smart glasses with sleek black frame and built-in technology" 
+                             class="rounded-2xl shadow-2xl w-full h-auto glassmorphism" />
+                        
+                        <!-- Feature Callouts -->
+                        <div class="absolute -top-4 -left-4 glassmorphism rounded-xl p-4 shadow-lg">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-user-friends text-primary-500" aria-hidden="true"></i>
+                                <span class="text-sm font-medium" data-en="Person Recognition" data-ar="التعرف على الأشخاص">Person Recognition</span>
+                            </div>
+                        </div>
+                        
+                        <div class="absolute -bottom-4 -right-4 glassmorphism rounded-xl p-4 shadow-lg">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-location-arrow text-primary-500" aria-hidden="true"></i>
+                                <span class="text-sm font-medium" data-en="Location Tracking" data-ar="تتبع الموقع">Location Tracking</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Hero -->
+
+        <!-- Features Section -->
+        <!-- @COMPONENT: Features -->
+        <section id="features" class="py-20 bg-white dark:bg-gray-900" role="region" aria-labelledby="features-heading">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 id="features-heading" class="text-3xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                        <span data-en="Four Revolutionary Features" data-ar="أربع مميزات ثورية">Four Revolutionary Features</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span data-en="Each feature is designed with accessibility and independence in mind, providing comprehensive support for daily activities." data-ar="كل ميزة مصممة مع وضع إمكانية الوصول والاستقلالية في الاعتبار، مما يوفر دعماً شاملاً للأنشطة اليومية.">
+                            Each feature is designed with accessibility and independence in mind, providing comprehensive support for daily activities.
+                        </span>
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Feature 1: Person Recognition -->
+                    <div class="glassmorphism rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Person using accessibility technology with assistance -->
+                        <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="Person using smart accessibility device with audio assistance" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="w-16 h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-user-friends text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-en="Person Recognition" data-ar="التعرف على الأشخاص">Person Recognition</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4" data-en="Instantly identifies people through your earpiece. Add new contacts with voice commands." data-ar="يتعرف على الأشخاص فوراً عبر سماعة الأذن. أضف جهات اتصال جديدة بالأوامر الصوتية.">
+                            Instantly identifies people through your earpiece. Add new contacts with voice commands.
+                        </p>
+                        <button class="focus-ring text-primary-500 font-semibold hover:text-primary-600 transition-colors" data-en="Learn More" data-ar="اعرف أكثر">Learn More</button>
+                    </div>
+
+                    <!-- Feature 2: Movement Detection -->
+                    <div class="glassmorphism rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Smart wearable technology showing motion detection -->
+                        <img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="Advanced motion detection technology interface on smart device" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="w-16 h-16 bg-secondary-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-running text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-en="Movement Detection" data-ar="اكتشاف الحركة">Movement Detection</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4" data-en="Real-time alerts for nearby movement and activity. Stay aware of your surroundings safely." data-ar="تنبيهات فورية للحركة والنشاط القريب. ابق على دراية بما يحيط بك بأمان.">
+                            Real-time alerts for nearby movement and activity. Stay aware of your surroundings safely.
+                        </p>
+                        <button class="focus-ring text-primary-500 font-semibold hover:text-primary-600 transition-colors" data-en="Learn More" data-ar="اعرف أكثر">Learn More</button>
+                    </div>
+
+                    <!-- Feature 3: Obstacle Detection -->
+                    <div class="glassmorphism rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Navigation assistance technology for accessibility -->
+                        <img src="https://images.unsplash.com/photo-1556075798-4825dfaaf498?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="Smart navigation system helping with obstacle detection and pathfinding" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-road text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-en="Obstacle Detection" data-ar="تحديد العوائق">Obstacle Detection</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4" data-en="Identifies sidewalks, roads, and obstacles to guide safe movement through any environment." data-ar="يحدد الأرصفة والطرق والعوائق لتوجيه الحركة الآمنة في أي بيئة.">
+                            Identifies sidewalks, roads, and obstacles to guide safe movement through any environment.
+                        </p>
+                        <button class="focus-ring text-primary-500 font-semibold hover:text-primary-600 transition-colors" data-en="Learn More" data-ar="اعرف أكثر">Learn More</button>
+                    </div>
+
+                    <!-- Feature 4: Location Tracking -->
+                    <div class="glassmorphism rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- GPS and location technology interface -->
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="GPS navigation and location tracking interface on modern device" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-map-marker-alt text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-en="Location Tracking" data-ar="تتبع الموقع">Location Tracking</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4" data-en="Safe navigation assistance between locations with turn-by-turn audio guidance." data-ar="مساعدة آمنة في التنقل بين المواقع مع توجيهات صوتية خطوة بخطوة.">
+                            Safe navigation assistance between locations with turn-by-turn audio guidance.
+                        </p>
+                        <button class="focus-ring text-primary-500 font-semibold hover:text-primary-600 transition-colors" data-en="Learn More" data-ar="اعرف أكثر">Learn More</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Features -->
+
+        <!-- Product Showcase -->
+        <!-- @COMPONENT: ProductShowcase -->
+        <section id="products" class="py-20 bg-gray-50 dark:bg-gray-800" role="region" aria-labelledby="products-heading">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 id="products-heading" class="text-3xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                        <span data-en="Choose Your Techno Vision" data-ar="اختر تكنو فيجن الخاص بك">Choose Your Techno Vision</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span data-en="Three carefully designed models to meet different needs and budgets, all with the same core accessibility features." data-ar="ثلاثة موديلات مصممة بعناية لتلبية احتياجات وميزانيات مختلفة، جميعها بنفس مميزات إمكانية الوصول الأساسية.">
+                            Three carefully designed models to meet different needs and budgets, all with the same core accessibility features.
+                        </span>
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Basic Model -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700 hover:shadow-2xl transition-all duration-300">
+                        <!-- Smart glasses basic model display -->
+                        <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="Techno Vision Basic model smart glasses with standard frame" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" data-en="Basic Model" data-ar="الموديل الأساسي">Basic Model</h3>
+                            <div class="text-3xl font-bold text-primary-500 mb-2">
+                                <span data-en="EGP 15,000" data-ar="15,000 جنيه">EGP 15,000</span>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300" data-en="Perfect for daily assistance" data-ar="مثالي للمساعدة اليومية">Perfect for daily assistance</p>
+                        </div>
+
+                        <ul class="space-y-3 mb-8" role="list">
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="All 4 core features" data-ar="جميع المميزات الأساسية الأربع">All 4 core features</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="8-hour battery life" data-ar="عمر بطارية 8 ساعات">8-hour battery life</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Basic training included" data-ar="تدريب أساسي مشمول">Basic training included</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="1-year warranty" data-ar="ضمان سنة واحدة">1-year warranty</span>
+                            </li>
+                        </ul>
+
+                        <button class="focus-ring w-full py-3 border-2 border-primary-500 text-primary-500 font-semibold rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900 transition-all duration-300">
+                            <span data-en="Choose Basic" data-ar="اختر الأساسي">Choose Basic</span>
+                        </button>
+                    </div>
+
+                    <!-- Pro Model -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 border-2 border-primary-500 relative hover:shadow-2xl transition-all duration-300 transform scale-105">
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-primary-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            <span data-en="Most Popular" data-ar="الأكثر شعبية">Most Popular</span>
+                        </div>
+                        
+                        <!-- Smart glasses pro model with advanced features -->
+                        <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="Techno Vision Pro model smart glasses with premium design and advanced features" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" data-en="Pro Model" data-ar="الموديل الاحترافي">Pro Model</h3>
+                            <div class="text-3xl font-bold text-primary-500 mb-2">
+                                <span data-en="EGP 25,000" data-ar="25,000 جنيه">EGP 25,000</span>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300" data-en="Enhanced features & performance" data-ar="مميزات وأداء محسّن">Enhanced features & performance</p>
+                        </div>
+
+                        <ul class="space-y-3 mb-8" role="list">
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="All Basic features" data-ar="جميع مميزات الأساسي">All Basic features</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="12-hour battery life" data-ar="عمر بطارية 12 ساعة">12-hour battery life</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Advanced AI processing" data-ar="معالجة ذكاء اصطناعي متقدمة">Advanced AI processing</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Premium training package" data-ar="حزمة تدريب مميزة">Premium training package</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="2-year warranty" data-ar="ضمان سنتين">2-year warranty</span>
+                            </li>
+                        </ul>
+
+                        <button class="focus-ring w-full py-3 bg-primary-500 text-white font-semibold rounded-xl hover:bg-primary-600 transition-all duration-300 transform hover:scale-105">
+                            <span data-en="Choose Pro" data-ar="اختر الاحترافي">Choose Pro</span>
+                        </button>
+                    </div>
+
+                    <!-- Education Model -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700 hover:shadow-2xl transition-all duration-300">
+                        <!-- Smart glasses education model for learning environments -->
+                        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" 
+                             alt="Techno Vision Education model smart glasses designed for learning environments" 
+                             class="rounded-xl mb-6 w-full h-48 object-cover" />
+                        
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" data-en="Education Bundle" data-ar="حزمة التعليم">Education Bundle</h3>
+                            <div class="text-3xl font-bold text-primary-500 mb-2">
+                                <span data-en="EGP 35,000" data-ar="35,000 جنيه">EGP 35,000</span>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300" data-en="Specialized for learning" data-ar="متخصص للتعلم">Specialized for learning</p>
+                        </div>
+
+                        <ul class="space-y-3 mb-8" role="list">
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="All Pro features" data-ar="جميع مميزات الاحترافي">All Pro features</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Text reading capability" data-ar="قدرة قراءة النصوص">Text reading capability</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Educational content library" data-ar="مكتبة محتوى تعليمي">Educational content library</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Instructor support tools" data-ar="أدوات دعم المدرس">Instructor support tools</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="3-year warranty" data-ar="ضمان ثلاث سنوات">3-year warranty</span>
+                            </li>
+                        </ul>
+
+                        <button class="focus-ring w-full py-3 border-2 border-primary-500 text-primary-500 font-semibold rounded-xl hover:bg-primary-50 dark:hover:bg-primary-900 transition-all duration-300">
+                            <span data-en="Choose Education" data-ar="اختر التعليم">Choose Education</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ProductShowcase -->
+
+        <!-- Store Section -->
+        <!-- @COMPONENT: Store -->
+        <section id="store" class="py-20 bg-white dark:bg-gray-900" role="region" aria-labelledby="store-heading">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 id="store-heading" class="text-3xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                        <span data-en="Complete Your Setup" data-ar="أكمل إعدادك">Complete Your Setup</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span data-en="Essential accessories and add-ons to enhance your Techno Vision experience." data-ar="الإكسسوارات والإضافات الأساسية لتحسين تجربة تكنو فيجن.">
+                            Essential accessories and add-ons to enhance your Techno Vision experience.
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- @MAP: products.map(product => ( -->
+                    
+                    <!-- Wireless Earpiece -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Professional wireless earpiece for smart glasses -->
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                             alt="Premium wireless earpiece for Techno Vision smart glasses" 
+                             class="rounded-xl mb-4 w-full h-32 object-cover" />
+                        
+                        <h3 class="font-bold text-gray-900 dark:text-white mb-2" data-en="Premium Earpiece" data-ar="سماعة أذن مميزة">Premium Earpiece</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4" data-en="Crystal clear audio with noise cancellation" data-ar="صوت نقي مع إلغاء الضوضاء">Crystal clear audio with noise cancellation</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-primary-500" data-en="EGP 2,500" data-ar="2,500 جنيه">EGP 2,500</span>
+                            <button class="focus-ring px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">
+                                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                                <span class="sr-only">Add to cart</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Charging Station -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Sleek charging dock for smart devices -->
+                        <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                             alt="Modern wireless charging station dock for smart glasses" 
+                             class="rounded-xl mb-4 w-full h-32 object-cover" />
+                        
+                        <h3 class="font-bold text-gray-900 dark:text-white mb-2" data-en="Charging Dock" data-ar="محطة شحن">Charging Dock</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4" data-en="Wireless charging with LED indicators" data-ar="شحن لاسلكي مع مؤشرات LED">Wireless charging with LED indicators</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-primary-500" data-en="EGP 1,500" data-ar="1,500 جنيه">EGP 1,500</span>
+                            <button class="focus-ring px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">
+                                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                                <span class="sr-only">Add to cart</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Carrying Case -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Premium protective case for tech devices -->
+                        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                             alt="Premium protective carrying case for smart glasses and accessories" 
+                             class="rounded-xl mb-4 w-full h-32 object-cover" />
+                        
+                        <h3 class="font-bold text-gray-900 dark:text-white mb-2" data-en="Protective Case" data-ar="حقيبة واقية">Protective Case</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4" data-en="Hard shell case with custom foam insert" data-ar="حقيبة صلبة مع حشوة مخصصة">Hard shell case with custom foam insert</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-primary-500" data-en="EGP 800" data-ar="800 جنيه">EGP 800</span>
+                            <button class="focus-ring px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">
+                                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                                <span class="sr-only">Add to cart</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Extended Warranty -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <!-- Digital warranty and service illustration -->
+                        <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                             alt="Extended warranty service and protection plan documentation" 
+                             class="rounded-xl mb-4 w-full h-32 object-cover" />
+                        
+                        <h3 class="font-bold text-gray-900 dark:text-white mb-2" data-en="Extended Warranty" data-ar="ضمان ممتد">Extended Warranty</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4" data-en="Additional 2 years of coverage" data-ar="تغطية إضافية لمدة سنتين">Additional 2 years of coverage</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-primary-500" data-en="EGP 3,000" data-ar="3,000 جنيه">EGP 3,000</span>
+                            <button class="focus-ring px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors">
+                                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                                <span class="sr-only">Add to cart</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Shopping Cart Preview -->
+                <div class="mt-16 glassmorphism rounded-2xl p-8 max-w-md mx-auto">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+                        <i class="fas fa-shopping-cart mr-2" aria-hidden="true"></i>
+                        <span data-en="Your Cart" data-ar="سلة التسوق">Your Cart</span>
+                    </h3>
+                    
+                    <div class="space-y-4 mb-6" data-mock="true">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
+                            <span data-en="Techno Vision Pro" data-ar="تكنو فيجن احترافي">Techno Vision Pro</span>
+                            <span data-en="EGP 25,000" data-ar="25,000 جنيه">EGP 25,000</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
+                            <span data-en="Premium Earpiece" data-ar="سماعة أذن مميزة">Premium Earpiece</span>
+                            <span data-en="EGP 2,500" data-ar="2,500 جنيه">EGP 2,500</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
+                            <span data-en="Charging Dock" data-ar="محطة شحن">Charging Dock</span>
+                            <span data-en="EGP 1,500" data-ar="1,500 جنيه">EGP 1,500</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-xl font-bold text-gray-900 dark:text-white mb-6">
+                        <span data-en="Total:" data-ar="المجموع:">Total:</span>
+                        <span data-en="EGP 29,000" data-ar="29,000 جنيه">EGP 29,000</span>
+                    </div>
+                    
+                    <button class="focus-ring w-full py-3 bg-primary-500 text-white font-semibold rounded-xl hover:bg-primary-600 transition-all duration-300 transform hover:scale-105">
+                        <span data-en="Proceed to Checkout" data-ar="المتابعة للدفع">Proceed to Checkout</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Store -->
+
+        <!-- Support & Training Section -->
+        <!-- @COMPONENT: Support -->
+        <section id="support" class="py-20 bg-gray-50 dark:bg-gray-800" role="region" aria-labelledby="support-heading">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 id="support-heading" class="text-3xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                        <span data-en="Complete Support System" data-ar="نظام دعم متكامل">Complete Support System</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span data-en="From initial training to ongoing support, we're with you every step of your journey." data-ar="من التدريب الأولي إلى الدعم المستمر، نحن معك في كل خطوة من رحلتك.">
+                            From initial training to ongoing support, we're with you every step of your journey.
+                        </span>
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Training Program -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-graduation-cap text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 text-center" data-en="Personal Training" data-ar="التدريب الشخصي">Personal Training</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6 text-center" data-en="One-on-one sessions with certified trainers to master all features." data-ar="جلسات فردية مع مدربين معتمدين لإتقان جميع المميزات.">
+                            One-on-one sessions with certified trainers to master all features.
+                        </p>
+                        <ul class="space-y-2 mb-6" role="list">
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="3-hour initial session" data-ar="جلسة أولية 3 ساعات">3-hour initial session</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Follow-up sessions available" data-ar="جلسات متابعة متاحة">Follow-up sessions available</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500" aria-hidden="true"></i>
+                                <span data-en="Family member training" data-ar="تدريب أفراد العائلة">Family member training</span>
+                            </li>
+                        </ul>
+                        <button class="focus-ring w-full py-3 bg-blue-500 text-white font-semibold rounded-xl hover:bg-blue-600 transition-colors">
+                            <span data-en="Book Training" data-ar="احجز تدريب">Book Training</span>
+                        </button>
+                    </div>
+
+                    <!-- 24/7 Support -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-headset text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 text-center" data-en="24/7 Support" data-ar="دعم 24/7">24/7 Support</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6 text-center" data-en="Round-the-clock technical support through multiple channels." data-ar="دعم فني على مدار الساعة عبر قنوات متعددة.">
+                            Round-the-clock technical support through multiple channels.
+                        </p>
+                        <ul class="space-y-2 mb-6" role="list">
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-phone text-primary-500" aria-hidden="true"></i>
+                                <span data-en="Phone support" data-ar="دعم هاتفي">Phone support</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-comments text-primary-500" aria-hidden="true"></i>
+                                <span data-en="Live chat" data-ar="محادثة مباشرة">Live chat</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fab fa-whatsapp text-primary-500" aria-hidden="true"></i>
+                                <span data-en="WhatsApp support" data-ar="دعم واتساب">WhatsApp support</span>
+                            </li>
+                        </ul>
+                        <button class="focus-ring w-full py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors">
+                            <span data-en="Get Support" data-ar="احصل على دعم">Get Support</span>
+                        </button>
+                    </div>
+
+                    <!-- Warranty & Repairs -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div class="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-tools text-white text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4 text-center" data-en="Warranty & Repairs" data-ar="الضمان والإصلاح">Warranty & Repairs</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6 text-center" data-en="Comprehensive warranty coverage with fast repair turnaround." data-ar="تغطية ضمان شاملة مع إصلاح سريع.">
+                            Comprehensive warranty coverage with fast repair turnaround.
+                        </p>
+                        <ul class="space-y-2 mb-6" role="list">
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-shield-alt text-green-500" aria-hidden="true"></i>
+                                <span data-en="Free repairs during warranty" data-ar="إصلاحات مجانية أثناء الضمان">Free repairs during warranty</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-shipping-fast text-green-500" aria-hidden="true"></i>
+                                <span data-en="Pickup & delivery service" data-ar="خدمة استلام وتوصيل">Pickup & delivery service</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-exchange-alt text-green-500" aria-hidden="true"></i>
+                                <span data-en="Loaner device available" data-ar="جهاز بديل متاح">Loaner device available</span>
+                            </li>
+                        </ul>
+                        <button class="focus-ring w-full py-3 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-colors">
+                            <span data-en="Submit Claim" data-ar="قدم مطالبة">Submit Claim</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Support -->
+
+        <!-- Testimonials -->
+        <!-- @COMPONENT: Testimonials -->
+        <section class="py-20 bg-white dark:bg-gray-900" role="region" aria-labelledby="testimonials-heading">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 id="testimonials-heading" class="text-3xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                        <span data-en="Real Stories, Real Impact" data-ar="قصص حقيقية، تأثير حقيقي">Real Stories, Real Impact</span>
+                    </h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                        <span data-en="Hear from users whose lives have been transformed by Techno Vision." data-ar="استمع من المستخدمين الذين تغيرت حياتهم بواسطة تكنو فيجن.">
+                            Hear from users whose lives have been transformed by Techno Vision.
+                        </span>
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glassmorphism rounded-2xl p-8">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold" data-mock="true">أح</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-gray-900 dark:text-white" data-mock="true" data-en="Ahmed Hassan" data-ar="أحمد حسن">Ahmed Hassan</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400" data-en="Student, Cairo" data-ar="طالب، القاهرة">Student, Cairo</p>
+                            </div>
+                        </div>
+                        <div class="flex mb-4">
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300" data-mock="true" data-en="Techno Vision has completely changed my university experience. I can navigate campus independently and even recognize my classmates." data-ar="تكنو فيجن غيرت تجربتي الجامعية تماماً. أستطيع التنقل في الحرم الجامعي بشكل مستقل وحتى التعرف على زملائي.">
+                            "Techno Vision has completely changed my university experience. I can navigate campus independently and even recognize my classmates."
+                        </p>
+                    </div>
+
+                    <div class="glassmorphism rounded-2xl p-8">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-secondary-500 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold" data-mock="true">ف</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-gray-900 dark:text-white" data-mock="true" data-en="Fatma Ali" data-ar="فاطمة علي">Fatma Ali</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400" data-en="Teacher, Alexandria" data-ar="مدرسة، الإسكندرية">Teacher, Alexandria</p>
+                            </div>
+                        </div>
+                        <div class="flex mb-4">
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300" data-mock="true" data-en="The person recognition feature is incredible. I can now greet my students by name and feel more connected to my classroom." data-ar="ميزة التعرف على الأشخاص رائعة. أستطيع الآن تحية طلابي بأسمائهم وأشعر بارتباط أكبر بفصلي.">
+                            "The person recognition feature is incredible. I can now greet my students by name and feel more connected to my classroom."
+                        </p>
+                    </div>
+
+                    <div class="glassmorphism rounded-2xl p-8">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold" data-mock="true">م</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-gray-900 dark:text-white" data-mock="true" data-en="Mohamed Farid" data-ar="محمد فريد">Mohamed Farid</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400" data-en="Professional, Giza" data-ar="محترف، الجيزة">Professional, Giza</p>
+                            </div>
+                        </div>
+                        <div class="flex mb-4">
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                            <i class="fas fa-star text-yellow-500" aria-hidden="true"></i>
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300" data-mock="true" data-en="The obstacle detection gives me confidence to walk in unfamiliar areas. It's like having a trusted guide with me always." data-ar="اكتشاف العوائق يعطيني الثقة للمشي في أماكن غير مألوفة. إنه مثل وجود دليل موثوق معي دائماً.">
+                            "The obstacle detection gives me confidence to walk in unfamiliar areas. It's like having a trusted guide with me always."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Testimonials -->
+
+        <!-- Call to Action -->
+        <!-- @COMPONENT: CTA -->
+        <section class="py-20 bg-gradient-to-r from-primary-500 to-secondary-500" role="region" aria-labelledby="cta-heading">
+            <div class="container mx-auto px-4 text-center">
+                <h2 id="cta-heading" class="text-3xl lg:text-5xl font-bold text-white mb-6">
+                    <span data-en="Ready to Transform Your World?" data-ar="مستعد لتحويل عالمك؟">Ready to Transform Your World?</span>
+                </h2>
+                <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                    <span data-en="Join thousands of users who have discovered new independence with Techno Vision. Your journey to enhanced vision starts today." data-ar="انضم إلى الآلاف من المستخدمين الذين اكتشفوا استقلالية جديدة مع تكنو فيجن. رحلتك نحو رؤية محسّنة تبدأ اليوم.">
+                        Join thousands of users who have discovered new independence with Techno Vision. Your journey to enhanced vision starts today.
+                    </span>
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button class="focus-ring px-8 py-4 bg-white text-primary-500 text-lg font-semibold rounded-xl hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <span data-en="Order Now - Free Shipping" data-ar="اطلب الآن - شحن مجاني">Order Now - Free Shipping</span>
+                    </button>
+                    <button class="focus-ring px-8 py-4 border-2 border-white text-white text-lg font-semibold rounded-xl hover:bg-white hover:text-primary-500 transition-all duration-300">
+                        <i class="fas fa-calendar mr-2" aria-hidden="true"></i>
+                        <span data-en="Schedule Demo" data-ar="حدد موعد عرض">Schedule Demo</span>
+                    </button>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="mt-12 flex flex-wrap justify-center gap-8 text-blue-100">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-phone" aria-hidden="true"></i>
+                        <span data-en="Call: +20 123 456 789" data-ar="اتصل: 789 456 123 20+">Call: +20 123 456 789</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <span data-en="WhatsApp: +20 123 456 789" data-ar="واتساب: 789 456 123 20+">WhatsApp: +20 123 456 789</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-envelope" aria-hidden="true"></i>
+                        <span>support@technovision.eg</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: CTA -->
+    </main>
+
+    <!-- Footer -->
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-gray-900 text-white py-16" role="contentinfo">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <!-- Company Info -->
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-glasses text-white" aria-hidden="true"></i>
+                        </div>
+                        <span class="text-xl font-bold ltr-only" data-en="Techno Vision" data-ar="تكنو فيجن">Techno Vision</span>
+                    </div>
+                    <p class="text-gray-400 mb-4" data-en="Revolutionizing accessibility through innovative smart glasses technology." data-ar="ثورة في إمكانية الوصول من خلال تقنية النظارات الذكية المبتكرة.">
+                        Revolutionizing accessibility through innovative smart glasses technology.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="focus-ring text-gray-400 hover:text-primary-500 transition-colors" aria-label="Facebook">
+                            <i class="fab fa-facebook" aria-hidden="true"></i>
+                        </a>
+                        <a href="#" class="focus-ring text-gray-400 hover:text-primary-500 transition-colors" aria-label="Twitter">
+                            <i class="fab fa-twitter" aria-hidden="true"></i>
+                        </a>
+                        <a href="#" class="focus-ring text-gray-400 hover:text-primary-500 transition-colors" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin" aria-hidden="true"></i>
+                        </a>
+                        <a href="#" class="focus-ring text-gray-400 hover:text-primary-500 transition-colors" aria-label="YouTube">
+                            <i class="fab fa-youtube" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Products -->
+                <div>
+                    <h3 class="font-bold mb-4" data-en="Products" data-ar="المنتجات">Products</h3>
+                    <ul class="space-y-2" role="list">
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Basic Model" data-ar="الموديل الأساسي">Basic Model</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Pro Model" data-ar="الموديل الاحترافي">Pro Model</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Education Bundle" data-ar="حزمة التعليم">Education Bundle</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Accessories" data-ar="الإكسسوارات">Accessories</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h3 class="font-bold mb-4" data-en="Support" data-ar="الدعم">Support</h3>
+                    <ul class="space-y-2" role="list">
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="User Manual" data-ar="دليل المستخدم">User Manual</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Training" data-ar="التدريب">Training</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Warranty" data-ar="الضمان">Warranty</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Contact Us" data-ar="اتصل بنا">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h3 class="font-bold mb-4" data-en="Company" data-ar="الشركة">Company</h3>
+                    <ul class="space-y-2" role="list">
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="About Us" data-ar="معلومات عنا">About Us</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Careers" data-ar="الوظائف">Careers</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Privacy Policy" data-ar="سياسة الخصوصية">Privacy Policy</a></li>
+                        <li><a href="#" class="focus-ring text-gray-400 hover:text-white transition-colors" data-en="Terms of Service" data-ar="شروط الخدمة">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Footer -->
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                    <span data-en="© 2024 Techno Vision. All rights reserved." data-ar="© 2024 تكنو فيجن. جميع الحقوق محفوظة.">© 2024 Techno Vision. All rights reserved.</span>
+                </p>
+                <div class="flex items-center space-x-6 text-sm text-gray-400">
+                    <a href="#" class="focus-ring hover:text-white transition-colors" data-en="Accessibility Statement" data-ar="بيان إمكانية الوصول">Accessibility Statement</a>
+                    <a href="#" class="focus-ring hover:text-white transition-colors" data-en="WCAG 2.2 AA Compliant" data-ar="متوافق مع WCAG 2.2 AA">WCAG 2.2 AA Compliant</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- Live Region for Screen Readers -->
+    <div id="sr-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- JavaScript -->
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        (() => {
+            // Language switching functionality
+            let currentLanguage = 'en';
+            let currentDirection = 'ltr';
+            
+            function toggleLanguage() {
+                const html = document.documentElement;
+                const newLang = currentLanguage === 'en' ? 'ar' : 'en';
+                const newDir = currentDirection === 'ltr' ? 'rtl' : 'ltr';
+                
+                html.setAttribute('lang', newLang);
+                html.setAttribute('dir', newDir);
+                
+                // Update all text elements
+                document.querySelectorAll('[data-en][data-ar]').forEach(element => {
+                    const text = element.getAttribute(`data-${newLang}`);
+                    if (text) {
+                        element.textContent = text;
+                    }
+                });
+                
+                currentLanguage = newLang;
+                currentDirection = newDir;
+                
+                // Announce language change
+                announceToScreenReader(`Language changed to ${newLang === 'ar' ? 'Arabic' : 'English'}`);
+            }
+            
+            // Accessibility features
+            let fontSize = 16;
+            let highContrast = false;
+            let audioGuide = false;
+            
+            function toggleFontSize() {
+                fontSize = fontSize === 16 ? 20 : fontSize === 20 ? 24 : 16;
+                document.body.style.fontSize = fontSize + 'px';
+                announceToScreenReader(`Font size set to ${fontSize} pixels`);
+            }
+            
+            function toggleContrast() {
+                highContrast = !highContrast;
+                document.body.classList.toggle('high-contrast', highContrast);
+                announceToScreenReader(`High contrast mode ${highContrast ? 'enabled' : 'disabled'}`);
+            }
+            
+            function toggleAudioGuide() {
+                audioGuide = !audioGuide;
+                announceToScreenReader(`Audio guidance ${audioGuide ? 'enabled' : 'disabled'}`);
+                
+                if (audioGuide) {
+                    // Enable audio guidance for interactive elements
+                    document.querySelectorAll('button, a, input').forEach(element => {
+                        element.addEventListener('mouseenter', () => {
+                            if (audioGuide) {
+                                const text = element.textContent || element.getAttribute('aria-label') || element.getAttribute('title');
+                                if (text && 'speechSynthesis' in window) {
+                                    const utterance = new SpeechSynthesisUtterance(text);
+                                    utterance.volume = 0.3;
+                                    speechSynthesis.speak(utterance);
+                                }
+                            }
+                        });
+                    });
+                }
+            }
+            
+            function toggleMobileMenu() {
+                const menu = document.getElementById('mobile-menu');
+                const isHidden = menu.classList.contains('hidden');
+                menu.classList.toggle('hidden', !isHidden);
+                announceToScreenReader(`Navigation menu ${isHidden ? 'opened' : 'closed'}`);
+            }
+            
+            function announceToScreenReader(message) {
+                const liveRegion = document.getElementById('sr-live-region');
+                liveRegion.textContent = message;
+                setTimeout(() => {
+                    liveRegion.textContent = '';
+                }, 1000);
+            }
+            
+            // Keyboard navigation improvements
+            document.addEventListener('keydown', (e) => {
+                // Escape key closes mobile menu
+                if (e.key === 'Escape') {
+                    const menu = document.getElementById('mobile-menu');
+                    if (!menu.classList.contains('hidden')) {
+                        menu.classList.add('hidden');
+                        announceToScreenReader('Navigation menu closed');
+                    }
+                }
+                
+                // Alt + L for language toggle
+                if (e.altKey && e.key === 'l') {
+                    e.preventDefault();
+                    toggleLanguage();
+                }
+                
+                // Alt + C for contrast toggle
+                if (e.altKey && e.key === 'c') {
+                    e.preventDefault();
+                    toggleContrast();
+                }
+                
+                // Alt + F for font size
+                if (e.altKey && e.key === 'f') {
+                    e.preventDefault();
+                    toggleFontSize();
+                }
+                
+                // Alt + A for audio guide
+                if (e.altKey && e.key === 'a') {
+                    e.preventDefault();
+                    toggleAudioGuide();
+                }
+            });
+            
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                        target.focus();
+                    }
+                });
+            });
+            
+            // Intersection Observer for animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe elements for animation
+            document.querySelectorAll('.animate-slide-up, .animate-fade-in').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                observer.observe(el);
+            });
+            
+            // Make functions globally accessible
+            window.toggleLanguage = toggleLanguage;
+            window.toggleFontSize = toggleFontSize;
+            window.toggleContrast = toggleContrast;
+            window.toggleAudioGuide = toggleAudioGuide;
+            window.toggleMobileMenu = toggleMobileMenu;
+            
+            // Initialize
+            announceToScreenReader('Page loaded. Use Alt+L for language, Alt+C for contrast, Alt+F for font size, Alt+A for audio guide');
+        })();
+    </script>
+</body>
+</html>
